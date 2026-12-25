@@ -10,6 +10,7 @@
   let adapterReady = false;
   let adapter = null;
   let loading = false;
+  loadButton.disabled = true;
   function show(message) { status.textContent = message; }
   function updateProgress(info) {
     if (typeof info.progress === "number") progress.value = Math.max(0, Math.min(1, info.progress));
@@ -53,6 +54,7 @@
         appConfig: { cacheBackend: "cache" }
       });
       progress.value = 1;
+      if (navigator.storage && navigator.storage.persist) { try { await navigator.storage.persist(); } catch (_) {} }
       show("تم تجهيز النموذج المحلي. يمكنك الآن فصل الإنترنت وطرح الأسئلة من كتبك المفهرسة.");
       window.dispatchEvent(new CustomEvent("local-ai-ready"));
     } catch (error) {
