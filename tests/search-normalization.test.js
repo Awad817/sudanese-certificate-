@@ -17,7 +17,7 @@ test("normalizes ta marbuta, alif maqsura and hamza variants", () => {
 });
 
 test("removes punctuation and collapses whitespace", () => {
-  assert.equal(normalizeArabicSearch("  الثورة،   المهدية! "), "الثوره المهدية");
+  assert.equal(normalizeArabicSearch("  الثورة،   المهدية! "), "الثوره المهديه");
 });
 
 test("keeps Latin letters and digits searchable", () => {
