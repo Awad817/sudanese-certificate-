@@ -1,0 +1,29 @@
+:root{font-family:Tahoma,Arial,sans-serif;color:#edf4fb;background:#081522;font-synthesis:none}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:linear-gradient(180deg,#102b46 0,#081522 340px)}
+.topbar{display:flex;align-items:center;gap:12px;padding:18px max(18px,calc((100% - 760px)/2));border-bottom:1px solid #29445b;background:#0b1d2d}
+.brand-mark{width:48px;height:48px;border-radius:15px;display:grid;place-items:center;background:#e5a75b;color:#102236;font-size:25px;font-weight:bold}
+h1,h2,h3,p{margin-top:0}
+h1{font-size:19px;margin-bottom:4px}.topbar p{font-size:12px;color:#a9bdcf;margin:0}
+.offline{margin-right:auto;font-size:11px;color:#b8d9c5;border:1px solid #315a4a;padding:7px 9px;border-radius:20px}
+main{width:min(100% - 32px,720px);margin:22px auto}
+.welcome{padding:25px 22px;border:1px solid #2c4b65;border-radius:22px;background:linear-gradient(135deg,#173b5a,#10283e)}
+.eyebrow,.muted,.small-note{color:#a9bdcf}.eyebrow{font-size:12px;margin-bottom:8px}
+.welcome h2{font-size:26px;margin-bottom:10px}.welcome p:last-child{line-height:1.8;margin-bottom:0;color:#c4d3df}
+.section{margin-top:25px}.section-heading{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.section-heading h2{font-size:18px;margin-bottom:13px}
+.tracks{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+button{font:inherit;cursor:pointer}
+.track{padding:15px;border-radius:14px;border:1px solid #38536a;background:#12283b;color:#dce9f4}
+.track.active{background:#e5a75b;border-color:#e5a75b;color:#172638;font-weight:bold}
+.empty-state,.assistant{padding:20px;border:1px solid #29445b;border-radius:18px;background:#0e2030}
+.empty-state{text-align:center}.book-icon{font-size:34px;color:#e5a75b;margin-bottom:8px}.empty-state h3{font-size:16px}.empty-state p{color:#a9bdcf;font-size:13px;line-height:1.8;margin-bottom:0}
+.tag{font-size:11px;color:#f1c27f;border:1px solid #765a35;border-radius:20px;padding:5px 9px}
+.assistant>p{font-size:13px;line-height:1.8}
+label{display:block;margin:14px 0 8px;font-size:13px}
+textarea{width:100%;resize:vertical;border-radius:12px;border:1px solid #38536a;background:#091725;color:#fff;padding:13px;font:inherit}
+.primary{width:100%;margin-top:12px;padding:13px;border:0;border-radius:12px;background:#b77b35;color:#172638;font-weight:bold}
+button:disabled,textarea:disabled{opacity:.65;cursor:not-allowed}
+.small-note{font-size:11px;margin:10px 0 0}
+footer{text-align:center;padding:22px;color:#8198ab;font-size:11px}
+@media(min-width:600px){main{margin-top:30px}.welcome{padding:34px}.welcome h2{font-size:30px}}
