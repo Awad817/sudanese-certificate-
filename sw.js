@@ -1,4 +1,4 @@
-const CACHE_NAME = "sudanese-certificate-v6";
+const CACHE_NAME = "sudanese-certificate-v7";
 const RUNTIME_CACHE = "sudanese-runtime-v1";
 const APP_FILES = ["./","./index.html","./style.css","./app.js","./assistant.js","./local-model-check.js","./manifest.webmanifest","./vendor/pdfjs/pdf.min.js","./vendor/pdfjs/pdf.worker.min.js"];
 self.addEventListener("install", event => {
@@ -13,10 +13,12 @@ self.addEventListener("fetch", event => {
   const request = event.request;
   if (request.method !== "GET") return;
   const url = new URL(request.url);
-  const isNavigation = request.mode === "navigate";
+  const sameOrigin = url.origin === self.location.origin;
+  const runtimeHosts = ["esm.run", "esm.sh", "cdn.jsdelivr.net"];
+  if (!sameOrigin && !runtimeHosts.includes(url.hostname)) return;
+  const isNavigation = sameOrigin && request.mode === "navigate";
   event.respondWith((async () => {
-    const cacheName = url.origin === self.location.origin ? CACHE_NAME : RUNTIME_CACHE;
-    const cache = await caches.open(cacheName);
+    const cache = await caches.open(sameOrigin ? CACHE_NAME : RUNTIME_CACHE);
     const cached = await cache.match(request);
     if (cached) return cached;
     try {
