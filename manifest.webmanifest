@@ -1,0 +1,11 @@
+{
+  "name": "الشهادة السودانية",
+  "short_name": "الشهادة",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#081522",
+  "theme_color": "#102b46",
+  "description": "تطبيق تعليمي للصف الثالث الثانوي في السودان"
+}
