@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#102b46">
+  <meta name="description" content="تطبيق تعليمي للشهادة السودانية للصف الثالث الثانوي">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="style.css">
+  <title>الشهادة السودانية</title>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand-mark">ش</div>
+    <div><h1>الشهادة السودانية</h1><p>رفيقك في المذاكرة</p></div>
+    <span class="offline" id="connectionStatus">وضع الاستعداد</span>
+  </header>
+
+  <main>
+    <section class="welcome">
+      <p class="eyebrow">الصف الثالث الثانوي</p>
+      <h2>ابدأ مذاكرتك بثقة</h2>
+      <p>كتبك ومراجعتك في مكان واحد — ونعمل على تجهيز المساعد الدراسي للعمل دون إنترنت.</p>
+    </section>
+
+    <section class="section">
+      <div class="section-heading"><h2>اختر القسم</h2></div>
+      <div class="tracks">
+        <button class="track active" data-track="علمي">القسم العلمي</button>
+        <button class="track" data-track="أدبي">القسم الأدبي</button>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-heading"><h2>المكتبة الدراسية</h2><span class="muted">الصف الثالث</span></div>
+      <div class="empty-state" id="booksState">
+        <div class="book-icon">▤</div>
+        <h3>مكتبتك جاهزة للإضافة</h3>
+        <p>سنضيف الكتب المصرح باستخدامها هنا، لتكون متاحة داخل التطبيق دون إنترنت.</p>
+      </div>
+    </section>
+
+    <section class="section assistant">
+      <div class="section-heading"><h2>المساعد الدراسي</h2><span class="tag">قيد التجهيز</span></div>
+      <p class="muted">الهدف أن يجيب من نصوص الكتب فقط، ويذكر رقم الصفحة. إذا لم يجد الإجابة في الكتاب، سيخبرك بذلك.</p>
+      <label for="question">اكتب سؤالك</label>
+      <textarea id="question" rows="3" placeholder="مثال: ما المقصود بأسلوب الشرط؟" disabled></textarea>
+      <button class="primary" disabled>اسأل من الكتاب — قريباً</button>
+      <p class="small-note">لن نقدّم إجابات على أنها من الكتاب قبل إضافة محتواه وتجربة دقة البحث.</p>
+    </section>
+  </main>
+
+  <footer><p>الشهادة السودانية · نسخة أولية قيد التطوير</p></footer>
+  <script src="app.js"></script>
+</body>
+</html>
