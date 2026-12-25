@@ -1,25 +1,16 @@
-const trackButtons = document.querySelectorAll(".track");
-trackButtons.forEach((button) => {
-  button.addEventListener("click", () => {
-    trackButtons.forEach((item) => item.classList.remove("active"));
-    button.classList.add("active");
-    const selected = button.dataset.track;
-    document.querySelector("#booksState h3").textContent = "مكتبة القسم " + selected;
-  });
-});
-
-const status = document.getElementById("connectionStatus");
-function updateConnection(){
-  status.textContent = navigator.onLine ? "متصل بالإنترنت" : "وضع دون إنترنت";
-}
-window.addEventListener("online", updateConnection);
-window.addEventListener("offline", updateConnection);
-updateConnection();
-
-if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => {
-    navigator.serviceWorker.register("./sw.js").catch(() => {
-      status.textContent = "تعذر تفعيل التخزين المحلي";
-    });
-  });
-}
+const trackButtons=document.querySelectorAll(".track");
+let selectedTrack="علمي";
+trackButtons.forEach(button=>button.addEventListener("click",()=>{trackButtons.forEach(x=>x.classList.remove("active"));button.classList.add("active");selectedTrack=button.dataset.track;renderBooks();}));
+const status=document.getElementById("connectionStatus");
+function updateConnection(){status.textContent=navigator.onLine?"متصل بالإنترنت":"وضع دون إنترنت";}
+window.addEventListener("online",updateConnection);window.addEventListener("offline",updateConnection);updateConnection();
+const DB_NAME="sudanese-certificate-books",STORE="books";
+function openDB(){return new Promise((resolve,reject)=>{const req=indexedDB.open(DB_NAME,1);req.onupgradeneeded=()=>req.result.createObjectStore(STORE,{keyPath:"id",autoIncrement:true});req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);});}
+async function saveBook(book){const db=await openDB();return new Promise((resolve,reject)=>{const tx=db.transaction(STORE,"readwrite");tx.objectStore(STORE).add(book);tx.oncomplete=()=>resolve();tx.onerror=()=>reject(tx.error);});}
+async function getBooks(){const db=await openDB();return new Promise((resolve,reject)=>{const req=db.transaction(STORE).objectStore(STORE).getAll();req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);});}
+async function deleteBook(id){const db=await openDB();return new Promise((resolve,reject)=>{const tx=db.transaction(STORE,"readwrite");tx.objectStore(STORE).delete(id);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);});}
+const list=document.getElementById("booksList"),upload=document.getElementById("bookUpload");
+upload.addEventListener("change",async()=>{const files=[...upload.files];for(const file of files){if(file.type!=="application/pdf"&&!file.name.toLowerCase().endsWith(".pdf"))continue;try{await saveBook({name:file.name,track:selectedTrack,type:file.type||"application/pdf",size:file.size,blob:file,addedAt:Date.now()});}catch(e){alert("تعذر حفظ الكتاب. قد تكون مساحة التخزين غير كافية.");break;}}upload.value="";renderBooks();});
+async function renderBooks(){try{const books=(await getBooks()).filter(b=>b.track===selectedTrack);if(!books.length){list.innerHTML='<div class="empty-state"><div class="book-icon">▤</div><h3>لا توجد كتب في القسم '+selectedTrack+'</h3><p>اضغط على «إضافة كتاب PDF» لإضافة كتبك.</p></div>';return;}list.innerHTML="";books.forEach(book=>{const card=document.createElement("article");card.className="book-card";const title=document.createElement("h3");title.textContent=book.name;const meta=document.createElement("p");meta.textContent=(book.size/1024/1024).toFixed(1)+" ميغابايت · محفوظ على الجهاز";const open=document.createElement("button");open.className="open-book";open.textContent="فتح الكتاب";open.addEventListener("click",()=>{const url=URL.createObjectURL(book.blob);const tab=window.open(url,"_blank");if(!tab)alert("اسمح بفتح النوافذ المنبثقة لعرض الكتاب.");setTimeout(()=>URL.revokeObjectURL(url),60000);});const remove=document.createElement("button");remove.className="delete-book";remove.textContent="حذف";remove.addEventListener("click",async()=>{if(confirm("هل تريد حذف هذا الكتاب من الجهاز؟")){await deleteBook(book.id);renderBooks();}});card.append(title,meta,open,remove);list.append(card);});}catch(e){list.innerHTML='<p class="muted">تعذر تحميل المكتبة على هذا المتصفح.</p>';}}
+renderBooks();
+if("serviceWorker"in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{status.textContent="تعذر تفعيل التخزين المحلي";}));
