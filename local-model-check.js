@@ -1,45 +1,89 @@
-(() => {
-  const button = document.getElementById("checkLocalAI");
-  const output = document.getElementById("localAIStatus");
-  if (!button || !output) return;
-  function show(title, detail) {
-    const card = document.createElement("article");
-    card.className = "assistant-hit";
-    const heading = document.createElement("strong");
-    heading.textContent = title;
-    const paragraph = document.createElement("p");
-    paragraph.textContent = detail;
-    card.append(heading, paragraph);
-    output.replaceChildren(card);
+(function () {
+  const checkButton = document.getElementById("checkLocalAI");
+  const loadButton = document.getElementById("loadLocalAI");
+  const status = document.getElementById("localAIStatus");
+  const progress = document.getElementById("modelProgress");
+  if (!checkButton || !loadButton || !status || !progress) return;
+  const MODEL_ID = "Qwen2.5-0.5B-Instruct-q4f16_1-MLC";
+  const MODEL_VRAM_MB = 944.62;
+  let engine = null;
+  let adapterReady = false;
+  let adapter = null;
+  let loading = false;
+  function show(message) { status.textContent = message; }
+  function updateProgress(info) {
+    if (typeof info.progress === "number") progress.value = Math.max(0, Math.min(1, info.progress));
+    show(info.text || ("جارٍ تجهيز النموذج: " + Math.round((info.progress || 0) * 100) + "%"));
   }
-  button.addEventListener("click", async () => {
-    button.disabled = true;
-    button.textContent = "جارٍ فحص دعم المتصفح…";
-    show("الفحص جارٍ", "نتحقق من توفر WebGPU. لن يتم تنزيل نموذج أو إرسال بيانات.");
+  checkButton.addEventListener("click", async () => {
+    checkButton.disabled = true;
+    loadButton.disabled = true;
+    show("جارٍ فحص WebGPU ومساحة التخزين…");
     try {
-      if (!window.isSecureContext) {
-        show("يلزم اتصال آمن", "افتح التطبيق من رابط HTTPS أو من بيئة محلية آمنة، ثم أعد الفحص.");
-        return;
-      }
-      if (!navigator.gpu || typeof navigator.gpu.requestAdapter !== "function") {
-        show("WebGPU غير متاح حالياً", "المتصفح الحالي لا يوفّر واجهة WebGPU. جرّب تحديث Google Chrome على الهاتف، ثم أعد الفحص. سيظل البحث المحلي في كتب PDF متاحاً.");
-        return;
-      }
-      const adapter = await navigator.gpu.requestAdapter();
-      if (!adapter) {
-        show("لم يتم العثور على معالج رسومي متوافق", "المتصفح يدعم واجهة WebGPU لكنه لم يتمكن من الحصول على GPU adapter. جرّب تحديث المتصفح والنظام، أو استخدم البحث المحلي في الكتب.");
-        return;
-      }
-      const limits = adapter.limits || {};
-      const storage = limits.maxStorageBufferBindingSize
-        ? Math.round(limits.maxStorageBufferBindingSize / (1024 * 1024)) + " MB"
-        : "غير محدد";
-      show("WebGPU متاح مبدئياً", "تم العثور على معالج رسومي عبر المتصفح. الحد الأقصى المعلن لحجم مخزن GPU: " + storage + ". هذا لا يضمن تشغيل نموذج لغوي؛ نحتاج اختبار المحرك والنموذج فعلياً قبل تفعيل التنزيل.");
+      if (!window.isSecureContext) throw new Error("افتح التطبيق من رابط HTTPS حتى تعمل ميزات التخزين والذكاء الاصطناعي.");
+      if (!navigator.gpu || typeof navigator.gpu.requestAdapter !== "function") throw new Error("متصفحك لا يدعم WebGPU حالياً. حدّث Chrome على الهاتف أو جرّب متصفحاً يدعم WebGPU.");
+      adapter = await navigator.gpu.requestAdapter();
+      if (!adapter) throw new Error("لم يتمكن المتصفح من الوصول إلى معالج رسومي متوافق مع WebGPU.");
+      adapterReady = true;
+      const storage = navigator.storage && navigator.storage.estimate ? await navigator.storage.estimate() : null;
+      const free = storage && storage.quota && storage.usage != null ? Math.max(0, storage.quota - storage.usage) : null;
+      const freeText = free == null ? "لم يستطع المتصفح تقدير المساحة المتاحة." : "المساحة المتاحة المقدّرة: " + (free / 1024 / 1024).toFixed(0) + " MB.";
+      show("الفحص ناجح مبدئياً. النموذج المختار يحتاج قرابة " + Math.round(MODEL_VRAM_MB) + " MB من ذاكرة GPU بحسب سجل WebLLM. " + freeText + " هذا لا يضمن الأداء على هاتفك؛ الرام الكلية ليست هي ذاكرة GPU.");
+      loadButton.disabled = false;
     } catch (error) {
-      show("تعذر إكمال الفحص", "قد يكون المتصفح أو تعريف الرسوميات منع الوصول إلى WebGPU. حدّث Chrome وأعد المحاولة.");
+      adapterReady = false;
+      show(error.message || "تعذر فحص الجهاز.");
     } finally {
-      button.disabled = false;
-      button.textContent = "إعادة فحص جاهزية الهاتف";
+      checkButton.disabled = false;
     }
   });
+  loadButton.addEventListener("click", async () => {
+    if (engine || loading) return;
+    if (!adapterReady) { show("نفّذ فحص التوافق أولاً."); return; }
+    loading = true;
+    loadButton.disabled = true;
+    checkButton.disabled = true;
+    progress.hidden = false;
+    progress.value = 0;
+    show(navigator.onLine ? "جارٍ تحميل محرك WebLLM والنموذج. أبقِ التطبيق مفتوحاً واتصل بإنترنت مستقر." : "نجرب فتح النسخة المخزنة محلياً. إذا لم تكن قد نزّلت النموذج سابقاً فستحتاج إلى الإنترنت.");
+    try {
+      const webllm = await import("https://esm.run/@mlc-ai/web-llm@0.2.89");
+      engine = await webllm.CreateMLCEngine(MODEL_ID, {
+        initProgressCallback: updateProgress,
+        appConfig: { cacheBackend: "cache" }
+      });
+      progress.value = 1;
+      show("تم تجهيز النموذج المحلي. يمكنك الآن فصل الإنترنت وطرح الأسئلة من كتبك المفهرسة.");
+      window.dispatchEvent(new CustomEvent("local-ai-ready"));
+    } catch (error) {
+      engine = null;
+      const message = !navigator.onLine
+        ? "لم نجد نسخة جاهزة ومخزنة من المحرك أو النموذج. اتصل بالإنترنت مرة واحدة لتنزيلهما ثم أعد المحاولة."
+        : "تعذر تحميل النموذج. قد لا تكفي ذاكرة GPU أو قد لا يدعم المتصفح إحدى ميزات WebGPU. البحث داخل الكتب يظل متاحاً.";
+      show(message);
+    } finally {
+      loading = false;
+      loadButton.disabled = !!engine;
+      checkButton.disabled = false;
+    }
+  });
+  window.localAIEngineReady = () => !!engine;
+  window.askLocalAI = async (question, sources) => {
+    if (!engine) throw new Error("النموذج المحلي غير جاهز");
+    const context = sources.map((source, i) =>
+      "[" + (i + 1) + "] الكتاب: " + source.book + "، الصفحة: " + source.page + "\n" + source.text
+    ).join("\n\n");
+    const response = await engine.chat.completions.create({
+      messages: [
+        { role: "system", content: "أنت مساعد تعليمي لطلاب الشهادة السودانية. أجب باللغة العربية الواضحة وبأسلوب معلم يشرح خطوة بخطوة. التزم حصراً بالمقاطع التي أرسلها المستخدم من كتب المنهج. لا تستخدم معلوماتك العامة لإكمال النقص ولا تخترع تواريخ أو أسماء أو أسباباً. إذا لم تكف المقاطع للإجابة فقل بوضوح: المعلومات الموجودة في الصفحات المسترجعة لا تكفي للإجابة بدقة. نظّم الشرح عند الحاجة إلى: الفكرة الأساسية، الشرح، نقاط للحفظ. اذكر أرقام المراجع بين أقواس مثل [1] بجانب المعلومات، ولا تدّع أن المصدر يقول شيئاً غير موجود فيه." },
+        { role: "user", content: "سؤال الطالب: " + question + "\n\nمقاطع المنهج المتاحة:\n" + context + "\n\nأجب من المقاطع فقط، واذكر أرقام المراجع." }
+      ],
+      temperature: 0.2,
+      top_p: 0.8,
+      max_tokens: 480
+    });
+    const answer = response.choices && response.choices[0] && response.choices[0].message && response.choices[0].message.content;
+    if (!answer) throw new Error("لم يرجع النموذج إجابة");
+    return answer.trim();
+  };
 })();
