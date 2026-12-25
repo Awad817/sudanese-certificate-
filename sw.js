@@ -1,5 +1,36 @@
-const CACHE_NAME="sudanese-certificate-v5";
-const APP_FILES=["./","./index.html","./style.css","./app.js","./assistant.js","./local-model-check.js","./manifest.webmanifest","./vendor/pdfjs/pdf.min.js","./vendor/pdfjs/pdf.worker.min.js"];
-self.addEventListener("install",e=>{e.waitUntil(caches.open(CACHE_NAME).then(c=>c.addAll(APP_FILES)));self.skipWaiting();});
-self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k!==CACHE_NAME).map(k=>caches.delete(k)))));self.clients.claim();});
-self.addEventListener("fetch",e=>{if(e.request.method!=="GET")return;e.respondWith(caches.match(e.request).then(c=>c||fetch(e.request).then(r=>{const copy=r.clone();caches.open(CACHE_NAME).then(cache=>cache.put(e.request,copy));return r;}).catch(()=>caches.match("./index.html"))));});
+const CACHE_NAME = "sudanese-certificate-v6";
+const RUNTIME_CACHE = "sudanese-runtime-v1";
+const APP_FILES = ["./","./index.html","./style.css","./app.js","./assistant.js","./local-model-check.js","./manifest.webmanifest","./vendor/pdfjs/pdf.min.js","./vendor/pdfjs/pdf.worker.min.js"];
+self.addEventListener("install", event => {
+  event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(APP_FILES)));
+  self.skipWaiting();
+});
+self.addEventListener("activate", event => {
+  event.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(key => key !== CACHE_NAME && key !== RUNTIME_CACHE).map(key => caches.delete(key)))));
+  self.clients.claim();
+});
+self.addEventListener("fetch", event => {
+  const request = event.request;
+  if (request.method !== "GET") return;
+  const url = new URL(request.url);
+  const isNavigation = request.mode === "navigate";
+  event.respondWith((async () => {
+    const cacheName = url.origin === self.location.origin ? CACHE_NAME : RUNTIME_CACHE;
+    const cache = await caches.open(cacheName);
+    const cached = await cache.match(request);
+    if (cached) return cached;
+    try {
+      const response = await fetch(request);
+      if (response && (response.ok || response.type === "opaque")) {
+        try { await cache.put(request, response.clone()); } catch (_) {}
+      }
+      return response;
+    } catch (error) {
+      if (isNavigation) {
+        const fallback = await caches.match("./index.html");
+        if (fallback) return fallback;
+      }
+      throw error;
+    }
+  })());
+});
