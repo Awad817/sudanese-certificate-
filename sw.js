@@ -1,4 +1,4 @@
-const CACHE_NAME = "sudanese-certificate-v7";
+const CACHE_NAME = "sudanese-certificate-v8";
 const RUNTIME_CACHE = "sudanese-runtime-v1";
 const APP_FILES = ["./","./index.html","./style.css","./app.js","./assistant.js","./local-model-check.js","./manifest.webmanifest","./vendor/pdfjs/pdf.min.js","./vendor/pdfjs/pdf.worker.min.js"];
 self.addEventListener("install", event => {
