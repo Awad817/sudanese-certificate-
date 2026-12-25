@@ -15,12 +15,10 @@
       <div class="library-tools"><label class="upload-button" for="bookUpload">＋ إضافة كتاب PDF</label><input id="bookUpload" type="file" accept="application/pdf,.pdf" multiple><p class="small-note">أضف فقط الكتب التي تملك حق استخدامها. الكتب المحفوظة تبقى على هذا الجهاز والمتصفح.</p></div>
       <div id="booksList" class="books-list"><div class="empty-state"><div class="book-icon">▤</div><h3>لا توجد كتب في هذا القسم</h3><p>اضغط على «إضافة كتاب PDF» لإضافة كتبك.</p></div></div>
     </section>
+    <section class="section search-section"><div class="section-heading"><h2>البحث داخل الكتب</h2><span class="tag">نسخة تجريبية</span></div><p class="muted">ابحث عن كلمة في النص المستخرج من ملفات PDF التي تحتوي على نص قابل للتحديد.</p><div class="search-row"><input id="bookSearch" type="search" placeholder="اكتب كلمة أو عبارة من الكتاب"><button id="searchButton" type="button">بحث</button></div><div id="searchResults" class="search-results" aria-live="polite"></div></section>
     <section class="section assistant"><div class="section-heading"><h2>المساعد الدراسي</h2><span class="tag">قيد التجهيز</span></div><p class="muted">سيتم تفعيل الإجابة من محتوى الكتب مع ذكر الصفحة بعد تجهيز فهرسة النصوص واختبارها. حالياً لا توجد إجابات آلية.</p></section>
   </main>
-  <section id="pdfViewer" class="pdf-viewer" hidden aria-label="عارض الكتاب">
-    <div class="pdf-toolbar"><strong id="viewerTitle">عرض الكتاب</strong><button id="closeViewer" type="button">إغلاق ✕</button></div>
-    <iframe id="pdfFrame" title="صفحات الكتاب بصيغة PDF"></iframe>
-    <p class="small-note">إذا لم يظهر الكتاب داخل النافذة، استخدم خيار فتحه في تطبيق PDF من جهازك.</p>
-  </section>
-  <footer><p>الشهادة السودانية · نسخة أولية قيد التطوير</p></footer><script src="app.js"></script>
+  <section id="pdfViewer" class="pdf-viewer" hidden aria-label="عارض الكتاب"><div class="pdf-toolbar"><strong id="viewerTitle">عرض الكتاب</strong><button id="closeViewer" type="button">إغلاق ✕</button></div><iframe id="pdfFrame" title="صفحات الكتاب بصيغة PDF"></iframe><p class="small-note">إذا لم يظهر الكتاب داخل النافذة، استخدم خيار فتحه في تطبيق PDF من جهازك.</p></section>
+  <footer><p>الشهادة السودانية · نسخة أولية قيد التطوير</p></footer>
+  <script src="vendor/pdfjs/pdf.min.js"></script><script src="app.js"></script>
 </body></html>
