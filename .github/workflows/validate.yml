@@ -3,7 +3,7 @@ on:
   pull_request:
     branches: [main]
   push:
-    branches: [main, feature/offline-study-assistant]
+    branches: [main, feature/offline-study-assistant, improve-arabic-book-search]
   workflow_dispatch:
 permissions:
   contents: read
@@ -21,6 +21,8 @@ jobs:
           node --check assistant.js
           node --check local-model-check.js
           node --check sw.js
+      - name: Run Arabic search tests
+        run: node --test tests/*.test.js
       - name: Check app metadata and required UI hooks
         run: |
           node -e "JSON.parse(require('fs').readFileSync('manifest.webmanifest','utf8'))"

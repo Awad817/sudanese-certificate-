@@ -2,7 +2,7 @@ name: Deploy to GitHub Pages
 
 on:
   push:
-    branches: ["main"]
+    branches: ["main", "improve-arabic-book-search"]
   workflow_dispatch:
 
 permissions:
@@ -27,6 +27,17 @@ jobs:
         uses: actions/configure-pages@v5
         with:
           enablement: true
+      - name: Verify app files
+        run: |
+          test -f index.html
+          test -f app.js
+          test -f assistant.js
+          test -f local-model-check.js
+          test -f sw.js
+          test -f manifest.webmanifest
+          test -f icon.svg
+          test -f vendor/pdfjs/pdf.min.js
+          test -f vendor/pdfjs/pdf.worker.min.js
       - name: Upload site
         uses: actions/upload-pages-artifact@v3
         with:

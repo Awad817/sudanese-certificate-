@@ -4,7 +4,7 @@
   const input = document.getElementById("assistantQuestion");
   const output = document.getElementById("assistantAnswer");
   const submit = document.getElementById("assistantSubmit");
-  const stop = new Set(["من","في","على","عن","الى","ما","ماذا","كيف","هو","هي","هل","ثم","او","و","يا","هذا","هذه","ذلك","التي","الذي","مع","ماهو","اشرح","اذكر","وضح","عرف","عدد","بين","استخرج","علل","لماذا","متى","اين"]);
+  const rawStop = ["من","في","على","عن","الى","ما","ماذا","كيف","هو","هي","هل","ثم","او","و","يا","هذا","هذه","ذلك","التي","الذي","مع","ماهو","اشرح","اذكر","وضح","عرف","عدد","بين","استخرج","علل","لماذا","متى","اين"];
   function normalize(value) {
     return String(value || "").toLowerCase()
       .replace(/[\u064B-\u065F\u0670ـ]/g, "")
@@ -13,6 +13,7 @@
       .replace(/[^\u0621-\u064Aa-z0-9\s]/g, " ")
       .replace(/\s+/g, " ").trim();
   }
+  const stop = new Set(rawStop.map(normalize));
   function terms(value) {
     return [...new Set(normalize(value).split(" ").filter(x => x.length > 1 && !stop.has(x)))];
   }
@@ -45,17 +46,22 @@
       const n = normalize(page.text);
       if (!n) continue;
       let score = 0;
-      if (q.length > 5 && n.includes(q)) score += 12;
+      if (q.length > 5 && n.includes(q)) score += 20;
+      let matched = 0;
       const tokens = n.split(" ");
       const freq = new Map();
       for (const token of tokens) freq.set(token, (freq.get(token) || 0) + 1);
       for (const word of words) {
         const count = freq.get(word) || 0;
-        if (count) score += Math.min(count, 4) * (word.length >= 5 ? 3 : 1.5);
+        if (count) {
+          matched++;
+          score += Math.min(count, 4) * (word.length >= 5 ? 3 : 1.5);
+        }
       }
-      if (score > 0) results.push({ ...page, score });
+      if (words.length) score += (matched / words.length) * 8;
+      if (score > 0) results.push({ ...page, score, matchedTerms: matched });
     }
-    return results.sort((a,b) => b.score - a.score).slice(0,5);
+    return results.sort((a,b) => b.score - a.score || b.matchedTerms - a.matchedTerms).slice(0,5);
   }
   function renderSources(hits, words) {
     const section = document.createElement("section");
