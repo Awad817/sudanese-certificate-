@@ -1,13 +1,13 @@
 {
-  "name": "الشهادة السودانية",
-  "short_name": "الشهادة",
+  "name": "𝑨𝑾𝑨𝑫𝑨𝑰𝑰𝑫",
+  "short_name": "AWADAIIID",
   "lang": "ar",
   "dir": "rtl",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#081522",
-  "theme_color": "#102b46",
+  "background_color": "#080808",
+  "theme_color": "#080808",
   "description": "تطبيق تعليمي للصف الثالث الثانوي في السودان",
   "icons": [
     {
