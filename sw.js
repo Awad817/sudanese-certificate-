@@ -14,7 +14,7 @@ self.addEventListener("fetch", event => {
   if (request.method !== "GET") return;
   const url = new URL(request.url);
   const sameOrigin = url.origin === self.location.origin;
-  const runtimeHosts = ["esm.run", "esm.sh", "cdn.jsdelivr.net", "raw.githubusercontent.com"];
+  const runtimeHosts = ["esm.run", "esm.sh", "cdn.jsdelivr.net", "raw.githubusercontent.com", "tessdata.projectnaptha.com"];
   if (!sameOrigin && !runtimeHosts.includes(url.hostname)) return;
   const isNavigation = sameOrigin && request.mode === "navigate";
   event.respondWith((async () => {
