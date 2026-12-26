@@ -72,7 +72,7 @@
       const card = document.createElement("article");
       card.className = "assistant-hit";
       const h = document.createElement("strong");
-      h.textContent = hit.book.name + " — الصفحة " + hit.page;
+      h.textContent = hit.book.name + " — صفحة PDF رقم " + hit.page;
       const p = document.createElement("p");
       p.textContent = excerpt(hit.text, words, 700);
       card.append(h,p);
