@@ -4,10 +4,10 @@
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#080808"><meta name="description" content="تطبيق تعليمي للشهادة السودانية للصف الثالث الثانوي">
   <link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="premium.css">
-  <title>الشهادة السودانية</title>
+  <title>𝑨𝑾𝑨𝑫𝑨𝑰𝑰𝑫</title>
 </head>
 <body>
-  <header class="topbar"><div class="brand-mark">ش</div><div><h1>الشهادة السودانية</h1><p>رفيقك في المذاكرة</p></div><span class="offline" id="connectionStatus">وضع الاستعداد</span></header>
+  <header class="topbar"><div class="brand-mark">A</div><div><h1 class="brand-name">𝑨𝑾𝑨𝑫𝑨𝑰𝑰𝑫</h1><p>منصة الشهادة السودانية</p></div><span class="offline" id="connectionStatus">وضع الاستعداد</span></header>
   <main>
     <section class="welcome"><p class="eyebrow">الصف الثالث الثانوي</p><h2>ابدأ مذاكرتك بثقة</h2><p>مكتبتك الدراسية في مكان واحد. أضف كتب PDF واحفظها على جهازك لتفتحها لاحقاً دون إنترنت.</p></section>
     <section class="section"><div class="section-heading"><h2>اختر القسم</h2></div><div class="tracks"><button class="track active" data-track="علمي">القسم العلمي</button><button class="track" data-track="أدبي">القسم الأدبي</button></div></section>
@@ -19,6 +19,6 @@
     <section class="section assistant"><div class="section-heading"><h2>المساعد الدراسي</h2><span class="tag">مساعد ذكاء اصطناعي محلي</span></div><p class="muted">اسأل من كتبك المفهرسة. يستخرج المساعد الصفحات الأقرب ثم يصوغ شرحاً محلياً على الجهاز دون إرسال سؤالك إلى خادم.</p><div class="model-panel"><div class="model-actions"><button id="checkLocalAI" type="button">فحص توافق الهاتف</button><button id="loadLocalAI" type="button">تنزيل وتشغيل الذكاء الاصطناعي</button></div><div id="localAIStatus" class="assistant-answer" aria-live="polite">افحص توافق الهاتف أولاً. تنزيل النموذج اختياري ويحتاج إنترنت في المرة الأولى.</div><progress id="modelProgress" max="1" value="0" hidden></progress><p class="small-note">النموذج صغير نسبياً لكنه يحتاج تنزيل عدة مئات من الميغابايتات ومساحة تخزين وذاكرة رسومية. بعد اكتمال تنزيله وتخزينه يمكن استخدامه دون إنترنت على هذا المتصفح، إذا ظل المتصفح يحتفظ بالملفات.</p></div><form id="assistantForm" class="assistant-form"><textarea id="assistantQuestion" rows="3" placeholder="اكتب سؤالك من المنهج هنا..." required></textarea><button id="assistantSubmit" type="submit">اسأل المساعد</button></form><div id="assistantAnswer" class="assistant-answer" aria-live="polite">أضف كتاب PDF، ثم استخرج نصه أو نفّذ فهرسة OCR عربي من بطاقة الكتاب حتى أتمكن من البحث فيه.</div><p class="small-note">الإجابة تعتمد فقط على النصوص التي استخرجتها من كتبك. راجع المصادر وأرقام الصفحات؛ النموذج الصغير قد يخطئ. الكتب المصوّرة تحتاج فهرسة OCR عربي من بطاقة الكتاب قبل البحث فيها.</p></section>
   </main>
   <section id="pdfViewer" class="pdf-viewer" hidden aria-label="عارض الكتاب"><div class="pdf-toolbar"><strong id="viewerTitle">عرض الكتاب</strong><button id="closeViewer" type="button">إغلاق ✕</button></div><iframe id="pdfFrame" title="صفحات الكتاب بصيغة PDF"></iframe><p class="small-note">إذا لم يظهر الكتاب داخل النافذة، استخدم خيار فتحه في تطبيق PDF من جهازك.</p></section>
-  <footer><p>الشهادة السودانية · نسخة أولية قيد التطوير</p></footer>
+  <footer><p>𝑨𝑾𝑨𝑫𝑨𝑰𝑰𝑫 · منصة الشهادة السودانية</p></footer>
   <script src="vendor/pdfjs/pdf.min.js"></script><script src="app.js"></script><script src="local-model-check.js"></script><script src="assistant.js"></script>
 </body></html>
