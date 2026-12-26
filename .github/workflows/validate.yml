@@ -3,7 +3,7 @@ on:
   pull_request:
     branches: [main]
   push:
-    branches: [main, feature/offline-study-assistant, improve-arabic-book-search]
+    branches: [main, feature/offline-study-assistant, improve-arabic-book-search, add-arabic-ocr-for-books]
   workflow_dispatch:
 permissions:
   contents: read
