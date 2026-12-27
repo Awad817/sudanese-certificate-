@@ -8,7 +8,7 @@
   const status = $("adminStatus");
   let currentAdmin = false;
   function say(message, error=false) { if (status) { status.textContent=message; status.classList.toggle("error",error); } }
-  function safeName(value) { return String(value||"book.pdf").normalize("NFKC").replace(/[^\p{L}\p{N}._-]+/gu,"-").replace(/^-+|-+$/g,"").slice(-90) || "book.pdf"; }
+  function safeName(value) { const name=String(value||"").toLowerCase(); return name.endsWith(".pdf") ? "book.pdf" : "book.pdf"; }
   async function extractPages(file) {
     if (!window.pdfjsLib) throw new Error("مكتبة PDF غير جاهزة.");
     const pdf = await pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise;
