@@ -73,9 +73,9 @@
   }
   if(!client){say("تعذر تحميل مكتبة Supabase. تحقق من اتصال الإنترنت.",true);return;}
   $("adminLoginForm")?.addEventListener("submit",async e=>{
-    e.preventDefault();const button=e.submitter;button.disabled=true;say("جارٍ تسجيل الدخول...");
+    e.preventDefault();const button=e.submitter||$("adminLoginForm")?.querySelector('button[type="submit"]');if(button)button.disabled=true;say("جارٍ تسجيل الدخول...");
     const {data,error}=await client.auth.signInWithPassword({email:$("adminEmail").value.trim(),password:$("adminPassword").value});
-    $("adminPassword").value="";button.disabled=false;
+    $("adminPassword").value="";if(button)button.disabled=false;
     if(error){say("فشل تسجيل الدخول: "+error.message,true);return;}
     await refreshAdmin(data.session);
     if(currentAdmin)say("تم تسجيل دخول المدير بنجاح.");
