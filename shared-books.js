@@ -23,6 +23,85 @@
     if(!pages.length) throw new Error("لم أجد نصاً قابلاً للاستخراج في الملف. يبدو أنه PDF مصوّر ويحتاج OCR قبل نشره.");
     return {pages,pageCount:pdf.numPages};
   }
+  let sharedOcrLoader=null;
+  function loadSharedOcr(){
+    if(window.Tesseract)return Promise.resolve(window.Tesseract);
+    if(sharedOcrLoader)return sharedOcrLoader;
+    sharedOcrLoader=new Promise((resolve,reject)=>{
+      const script=document.createElement("script");
+      script.src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js";
+      script.onload=()=>window.Tesseract?resolve(window.Tesseract):reject(new Error("لم يتم تحميل محرك OCR"));
+      script.onerror=()=>reject(new Error("تعذر تحميل محرك OCR. تحقق من الإنترنت."));
+      document.head.append(script);
+    });
+    return sharedOcrLoader;
+  }
+  function isArabicOcrUsable(value){
+    const s=String(value||"").trim();
+    const ar=(s.match(/[\\u0621-\\u064A]/g)||[]).length;
+    const latin=(s.match(/[A-Za-z0-9]/g)||[]).length;
+    return s.length>=25&&ar>=15&&ar/(ar+latin+1)>=0.18;
+  }
+  async function repairSharedBookWithOcr(book,button){
+    let worker=null,pdf=null,canvas=null;
+    const original=button.textContent;
+    button.disabled=true;
+    try{
+      say("جارٍ تحميل محرك OCR العربي. اترك الصفحة مفتوحة...");
+      const Tesseract=await loadSharedOcr();
+      worker=await Tesseract.createWorker("ara",1,{
+        logger:info=>{
+          if(info.status==="recognizing text")
+            button.textContent="OCR الصفحة الحالية "+Math.round((info.progress||0)*100)+"%";
+        },
+        workerPath:"https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/worker.min.js",
+        corePath:"https://cdn.jsdelivr.net/npm/tesseract.js-core@5/tesseract-core-simd-lstm.wasm.js",
+        langPath:"https://tessdata.projectnaptha.com/4.0.0"
+      });
+      const downloaded=await client.storage.from("shared-books").download(book.storage_path);
+      if(downloaded.error)throw downloaded.error;
+      if(!downloaded.data)throw new Error("ملف PDF غير متاح");
+      pdf=await pdfjsLib.getDocument({data:await downloaded.data.arrayBuffer()}).promise;
+      let saved=0;
+      for(let n=1;n<=pdf.numPages;n++){
+        button.textContent="معالجة "+n+" من "+pdf.numPages;
+        let page=null;
+        try{
+          page=await pdf.getPage(n);
+          const viewport=page.getViewport({scale:1.35});
+          canvas=document.createElement("canvas");
+          canvas.width=Math.ceil(viewport.width);
+          canvas.height=Math.ceil(viewport.height);
+          const ctx=canvas.getContext("2d");
+          if(!ctx)throw new Error("تعذر تجهيز صورة الصفحة "+n);
+          await page.render({canvasContext:ctx,viewport}).promise;
+          const recognized=await worker.recognize(canvas);
+          const text=String(recognized.data.text||"").replace(/\\s+/g," ").trim();
+          if(!isArabicOcrUsable(text))throw new Error("نتيجة OCR غير واضحة في الصفحة "+n+"؛ تم إيقاف المعالجة لحماية النص.");
+          const result=await client.from("book_pages").upsert(
+            {book_id:book.id,page_number:n,page_text:text},
+            {onConflict:"book_id,page_number"}
+          );
+          if(result.error)throw result.error;
+          saved++;
+          say("تمت معالجة وحفظ "+saved+" من "+pdf.numPages+" صفحة في "+book.title);
+        }finally{
+          if(canvas){canvas.width=1;canvas.height=1;canvas=null;}
+          if(page&&page.cleanup)page.cleanup();
+        }
+      }
+      say("اكتملت معالجة OCR العربي للكتاب: "+book.title);
+      button.textContent="اكتمل OCR";
+    }catch(error){
+      say("توقفت المعالجة بعد حفظ الصفحات المكتملة: "+(error?.message||"خطأ غير معروف"),true);
+      button.textContent="استكمال OCR";
+    }finally{
+      if(pdf)try{await pdf.destroy();}catch(_){}
+      if(worker)try{await worker.terminate();}catch(_){}
+      button.disabled=false;
+      if(button.textContent===original)button.textContent="فهرسة OCR عربي";
+    }
+  }
   async function loadSharedBooks() {
     if(!client||!list){ if(list)list.textContent="تعذر الاتصال بخدمة الكتب المشتركة."; return; }
     const {data,error}=await client.from("book_catalog").select("id,title,subject,grade,track,storage_path,page_count,created_at").eq("is_published",true).order("created_at",{ascending:false});
@@ -47,6 +126,7 @@
       });
       card.append(title,meta,open);
       if(currentAdmin){
+        const ocr=document.createElement("button");ocr.className="index-book";ocr.textContent="فهرسة OCR عربي";ocr.addEventListener("click",()=>repairSharedBookWithOcr(book,ocr));card.append(ocr);
         const remove=document.createElement("button");remove.className="delete-book";remove.textContent="حذف من المكتبة";
         remove.addEventListener("click",async()=>{
           if(!confirm("هل تريد حذف الكتاب وصفحاته من المكتبة المشتركة؟"))return;
