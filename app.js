@@ -67,7 +67,7 @@ async function ocrBook(id,button){
         if(!context)throw new Error("تعذر تجهيز صورة الصفحة");
         await page.render({canvasContext:context,viewport}).promise;
         const result=await worker.recognize(canvas);
-        pages[n-1]=String(result.data.text||"").replace(/\\s+/g," ").trim();
+        pages[n-1]=String(result.data.text||"").replace(/\s+/g," ").trim();
         if(pages[n-1])processed.add(n);
         book.ocrProcessedPages=[...processed].sort((a,b)=>a-b);
         book.pagesText=pages;
