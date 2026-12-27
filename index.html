@@ -16,6 +16,36 @@
     <section class="welcome"><p class="eyebrow">الصف الثالث الثانوي</p><h2>ابدأ مذاكرتك بثقة</h2><p>مكتبتك الدراسية في مكان واحد. أضف كتب PDF واحفظها على جهازك لتفتحها لاحقاً دون إنترنت.</p></section>
     <section class="section"><div class="section-heading"><h2>اختر القسم</h2></div><div class="tracks"><button class="track active" data-track="علمي">القسم العلمي</button><button class="track" data-track="أدبي">القسم الأدبي</button></div></section>
     <section class="section"><div class="section-heading"><h2>كتب المنهج المشتركة</h2><span class="tag">متاحة لجميع الطلاب</span></div><article class="book-card"><h3>الدراسات الإسلامية — الصف الثالث الثانوي</h3><p class="muted">كتاب PDF مشترك. يمكن لجميع الطلاب فتحه من رابط Dropbox العام.</p><a class="open-book" href="https://www.dropbox.com/scl/fi/3msi0vnbgtk1opdzerjb5/.pdf?rlkey=ff7js8pnq4su621uc699gjqht&dl=0" target="_blank" rel="noopener noreferrer">فتح الكتاب</a></article></section>
+
+    <section class="section shared-library">
+      <div class="section-heading"><h2>مكتبة المنهج المشتركة</h2><span class="tag">متاحة للطلاب</span></div>
+      <p class="muted">الكتب المنشورة هنا محفوظة في قاعدة البيانات، ويستطيع المساعد الدراسي البحث في نصوصها.</p>
+      <div id="sharedBooksList" class="books-list"><p class="muted">جارٍ تحميل الكتب المشتركة...</p></div>
+    </section>
+    <section class="section admin-section">
+      <div class="section-heading"><h2>إدارة الكتب</h2><span class="tag">للمدير فقط</span></div>
+      <div id="adminLoginPanel">
+        <p class="muted">سجّل الدخول بحساب المدير لإضافة كتب المنهج ونشرها.</p>
+        <form id="adminLoginForm" class="admin-login-form">
+          <input id="adminEmail" type="email" autocomplete="username" placeholder="البريد الإلكتروني للمدير" required>
+          <input id="adminPassword" type="password" autocomplete="current-password" placeholder="كلمة المرور" required>
+          <button type="submit">دخول المدير</button>
+        </form>
+      </div>
+      <div id="adminUploadPanel" hidden>
+        <p id="adminWelcome" class="muted">تم تسجيل الدخول.</p>
+        <form id="sharedBookUploadForm" class="admin-upload-form">
+          <input id="sharedBookTitle" type="text" maxlength="180" placeholder="اسم الكتاب" required>
+          <input id="sharedBookSubject" type="text" maxlength="100" placeholder="المادة الدراسية" required>
+          <select id="sharedBookTrack" required><option value="مشترك">مشترك</option><option value="علمي">علمي</option><option value="أدبي">أدبي</option></select>
+          <input id="sharedBookFile" type="file" accept="application/pdf,.pdf" required>
+          <button id="sharedBookUploadButton" type="submit">رفع الكتاب وفهرسته ونشره</button>
+        </form>
+        <p class="small-note">ارفع ملف PDF نصّي قابل للتحديد، حتى يستطيع المساعد البحث في صفحاته. الملفات المصوّرة التي لا تحتوي على نص تحتاج OCR قبل نشرها. الحد الأقصى للملف 50 ميغابايت.</p>
+        <button id="adminSignOut" class="index-book" type="button">تسجيل الخروج</button>
+      </div>
+      <p id="adminStatus" class="admin-status" aria-live="polite"></p>
+    </section>
     <section class="section"><div class="section-heading"><h2>المكتبة الدراسية الخاصة بجهازك</h2><span class="muted">كتب PDF محفوظة على جهازك</span></div>
       <div class="library-tools"><label class="upload-button" for="bookUpload">＋ إضافة كتاب PDF</label><input id="bookUpload" type="file" accept="application/pdf,.pdf" multiple><p class="small-note">أضف فقط الكتب التي تملك حق استخدامها. الكتب المحفوظة تبقى على هذا الجهاز والمتصفح. للكتب المصوّرة أو التي يظهر نصها مشوّهاً، اضغط «فهرسة OCR عربي» في بطاقة الكتاب. تتم قراءة الصفحات وحفظ النص محلياً؛ تحميل المحرك وبيانات العربية يحتاج الإنترنت أول مرة. قد يخطئ OCR في بعض الكلمات، خصوصاً الآيات والنصوص المشوشة؛ راجع الصفحة الأصلية قبل اعتماد الإجابة.</p></div>
       <div id="booksList" class="books-list"><div class="empty-state"><div class="book-icon">▤</div><h3>لا توجد كتب في هذا القسم</h3><p>اضغط على «إضافة كتاب PDF» لإضافة كتبك.</p></div></div>
@@ -25,7 +55,7 @@
   </main>
   <section id="pdfViewer" class="pdf-viewer" hidden aria-label="عارض الكتاب"><div class="pdf-toolbar"><strong id="viewerTitle">عرض الكتاب</strong><button id="closeViewer" type="button">إغلاق ✕</button></div><iframe id="pdfFrame" title="صفحات الكتاب بصيغة PDF"></iframe><p class="small-note">إذا لم يظهر الكتاب داخل النافذة، استخدم خيار فتحه في تطبيق PDF من جهازك.</p></section>
   <footer><p>𝑨𝑾𝑨𝑫𝑨𝑰𝑰𝑫 · منصة الشهادة السودانية</p></footer>
-  <script src="vendor/pdfjs/pdf.min.js"></script><script src="app.js"></script><script src="local-model-check.js"></script><script src="assistant.js"></script>
+  <script src="vendor/pdfjs/pdf.min.js"></script><script src="app.js"></script><script src="local-model-check.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="shared-books.js"></script><script src="assistant.js"></script>
   <style>
     .app-splash{position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:#008b83;color:#fff;opacity:1;visibility:visible;animation:splash-out .55s ease 1.65s forwards}
     .splash-brand{font-size:clamp(30px,8vw,48px);font-weight:800;letter-spacing:1px;text-align:center;text-shadow:0 2px 14px #005e5866}
