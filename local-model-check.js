@@ -56,7 +56,7 @@
       const webllm = await import("https://esm.run/@mlc-ai/web-llm@0.2.89");
       engine = await webllm.CreateMLCEngine(modelId, {
         initProgressCallback: updateProgress,
-        appConfig: { cacheBackend: "cache" }
+        appConfig: { ...webllm.prebuiltAppConfig, cacheBackend: "cache" }
       });
       progress.value = 1;
       if (navigator.storage && navigator.storage.persist) { try { await navigator.storage.persist(); } catch (_) {} }
