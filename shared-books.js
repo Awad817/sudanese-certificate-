@@ -38,7 +38,7 @@
   }
   function isArabicOcrUsable(value){
     const s=String(value||"").trim();
-    const ar=(s.match(/[\\u0621-\\u064A]/g)||[]).length;
+    const ar=(s.match(/[\u0621-\u064A]/g)||[]).length;
     const latin=(s.match(/[A-Za-z0-9]/g)||[]).length;
     return s.length>=25&&ar>=15&&ar/(ar+latin+1)>=0.18;
   }
@@ -76,7 +76,7 @@
           if(!ctx)throw new Error("تعذر تجهيز صورة الصفحة "+n);
           await page.render({canvasContext:ctx,viewport}).promise;
           const recognized=await worker.recognize(canvas);
-          const text=String(recognized.data.text||"").replace(/\\s+/g," ").trim();
+          const text=String(recognized.data.text||"").replace(/\s+/g," ").trim();
           if(!isArabicOcrUsable(text))throw new Error("نتيجة OCR غير واضحة في الصفحة "+n+"؛ تم إيقاف المعالجة لحماية النص.");
           const result=await client.from("book_pages").upsert(
             {book_id:book.id,page_number:n,page_text:text},
