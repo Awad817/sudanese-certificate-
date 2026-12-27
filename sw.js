@@ -1,7 +1,7 @@
-const CACHE_NAME = "sudanese-certificate-v23";
+const CACHE_NAME = "sudanese-certificate-v24";
 const RUNTIME_CACHE = "sudanese-runtime-v1";
 // Force deployment of the refreshed local AI loader cache.
-const APP_FILES = ["./","./index.html","./style.css","./premium.css?v=20261228","./icon.svg","./app.js","./assistant.js","./shared-books.js?v=2","./local-model-check.js?v=8","./manifest.webmanifest","./vendor/pdfjs/pdf.min.js","./vendor/pdfjs/pdf.worker.min.js"];
+const APP_FILES = ["./","./index.html","./style.css","./premium.css?v=20261228","./icon.svg","./app.js","./assistant.js","./shared-books.js?v=2","./local-model-check.js?v=9","./manifest.webmanifest","./vendor/pdfjs/pdf.min.js","./vendor/pdfjs/pdf.worker.min.js"];
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(APP_FILES)));
   self.skipWaiting();
