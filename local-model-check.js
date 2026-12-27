@@ -5,10 +5,10 @@
   const progress = document.getElementById("modelProgress");
   if (!checkButton || !loadButton || !status || !progress) return;
 
-  const MODEL_F16 = "Qwen2.5-0.5B-Instruct-q4f16_1-MLC";
-  const MODEL_F32 = "Qwen2.5-0.5B-Instruct-q4f32_1-MLC";
+  const MODEL_F16 = "Qwen2.5-1.5B-Instruct-q4f16_1-MLC";
+  const MODEL_F32 = "Qwen2.5-1.5B-Instruct-q4f32_1-MLC";
   let modelId = MODEL_F16;
-  let modelVramMb = 944.62;
+  let modelVramMb = 1629.75;
   let engine = null;
   let adapterReady = false;
   let loading = false;
@@ -46,7 +46,7 @@
       const features = adapter.features;
       const supportsF16 = !!(features && features.has("shader-f16"));
       modelId = supportsF16 ? MODEL_F16 : MODEL_F32;
-      modelVramMb = supportsF16 ? 944.62 : 1060.2;
+      modelVramMb = supportsF16 ? 1629.75 : 1888.97;
       const storage = navigator.storage && navigator.storage.estimate
         ? await navigator.storage.estimate().catch(() => null)
         : null;
@@ -58,7 +58,7 @@
         : "المساحة المتاحة تقريباً " + Math.round(free / 1048576) + " ميغابايت.";
       adapterReady = true;
       show("الفحص الأساسي ناجح. النموذج المناسب: " + modelId +
-        "، ويحتاج نحو " + Math.round(modelVramMb) + " ميغابايت من ذاكرة GPU. " +
+        "، ويحتاج نحو " + Math.round(modelVramMb) + " ميغابايت من ذاكرة GPU. النموذج أقوى من النسخة السابقة لكنه أكبر حجماً. " +
         freeText + " نجاح الفحص لا يضمن أن ذاكرة الهاتف تكفي فعلياً.");
       loadButton.disabled = false;
     } catch (error) {
@@ -174,25 +174,26 @@
   });
 
   window.localAIEngineReady = () => !!engine;
-  window.askLocalAI = async (question, sources) => {
+  window.askLocalAI = async (question, sources, history) => {
     if (!engine) throw new Error("النموذج المحلي غير جاهز.");
     const context = (sources || []).map((source, i) =>
       "[" + (i + 1) + "] الكتاب: " + source.book + "، الصفحة: " + source.page + "\n" + source.text
     ).join("\n\n");
-    const response = await engine.chat.completions.create({
-      messages: [
-        {
-          role: "system",
-          content: "أنت مساعد امتحانات متخصص لطلاب الشهادة السودانية. مهمتك تقديم إجابة مختصرة ونموذجية تصلح للكتابة في ورقة الامتحان. اكتب بالعربية الفصحى السليمة، وابدأ بالإجابة مباشرة دون مقدمة أو مجاملة. التزم حصراً بمقاطع الكتب المرفقة؛ لا تضف معلومات من خارجها ولا تخترع. اجعل الإجابة عادة من جملة إلى أربع جمل أو نقاط قليلة، ولا تشرح إلا إذا طلب الطالب (اشرح/وضح بالتفصيل). إذا كان السؤال: عرّف، أعط تعريفاً دقيقاً في سطر أو سطرين؛ عدد/اذكر، اكتب العناصر المطلوبة مرقمة وبالعدد المطلوب فقط؛ علل/فسر، اذكر السبب المباشر بوضوح؛ قارن، اعرض أوجه المقارنة باختصار؛ متى/أين/من، أجب مباشرة بالمعلومة المحددة. استخدم مصطلحات الكتاب كما وردت، ولا تكرر السؤال ولا تضف خاتمة. إذا طلب الطالب عدداً محدداً من النقاط فالتزم به تماماً. أضف رقم الصفحة واسم الكتاب من المراجع المتاحة، وضع علامة [1] بجانب المعلومة المستندة إلى المصدر. إذا لم تكن المقاطع كافية أو لم تتضمن الجواب، قل: لا توجد في الصفحات المتاحة معلومة كافية لإجابة نموذجية مؤكدة. لا تستنتج ولا تخمّن."
-        },
+    const systemPrompt = "أنت مساعد ذكي عربي يعمل محلياً دون اتصال. تحدث بصورة طبيعية ومباشرة، وافهم اللهجة السودانية والعربية الفصحى، واسأل للتوضيح إذا كان السؤال غامضاً. اشرح المفاهيم خطوة بخطوة عند الطلب، وحل المسائل مع إظهار الخطوات، وقدّم أمثلة عملية. استخدم سياق المحادثة السابقة للحفاظ على ترابط الحوار. إذا أُرفقت مقاطع من كتب المنهج، فاجعلها المرجع الأول في الأسئلة الدراسية، ولا تنسب إليها معلومة غير موجودة فيها؛ اذكر اسم الكتاب ورقم الصفحة عندما تتوفر. إذا لم توجد مقاطع مناسبة وكان السؤال عاماً، أجب من معرفتك العامة بقدر استطاعتك، وصرّح بعدم التأكد عند الحاجة ولا تخترع حقائق أو مراجع. لا تقل إنك متصل بالإنترنت ولا تدّع الوصول إلى معلومات حديثة. أجب بالعربية ما لم يطلب المستخدم لغة أخرى.";
+    const messages = [{ role: "system", content: systemPrompt }];
+    (Array.isArray(history) ? history.slice(-8) : []).forEach(item => {
+      if (item && (item.role === "user" || item.role === "assistant") && typeof item.content === "string") messages.push({ role: item.role, content: item.content.slice(0, 1800) });
+    });
+    messages.push({
         {
           role: "user",
-          content: "سؤال الطالب: " + question + "\n\nمقاطع المنهج المتاحة:\n" + context + "\n\nأجب من المقاطع فقط، واذكر أرقام المراجع."
-        }
-      ],
+          content: "سؤال المستخدم: " + question + (context ? "\n\nمقاطع من كتب المنهج للاستفادة منها عند صلتها بالسؤال:\n" + context : "\n\nلا توجد مقاطع كتب مرفقة لهذا السؤال.")
+        });
+    const response = await engine.chat.completions.create({
+      messages,
       temperature: 0.2,
       top_p: 0.8,
-      max_tokens: 240
+      max_tokens: 512
     });
     const answer = response && response.choices && response.choices[0] &&
       response.choices[0].message && response.choices[0].message.content;
