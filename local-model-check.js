@@ -113,10 +113,32 @@
         throw new Error("إصدار محرك WebLLM لا يحتوي على النموذج المطلوب: " + modelId);
       }
 
-      engine = await webllm.CreateMLCEngine(modelId, {
+      const engineOptions = {
         initProgressCallback: updateProgress,
         logLevel: "WARN"
-      });
+      };
+
+      // جرّب مخزن IndexedDB أولاً؛ ثم ارجع إلى Cache API الافتراضي
+      // إذا تعذّر التخزين أو التنزيل عبره على المتصفح.
+      let firstError = null;
+      try {
+        const indexedDbConfig = { ...webllm.prebuiltAppConfig, cacheBackend: "indexeddb" };
+        engine = await webllm.CreateMLCEngine(modelId, {
+          ...engineOptions,
+          appConfig: indexedDbConfig
+        });
+      } catch (error) {
+        firstError = error;
+        engine = null;
+        show("تعذّر التحميل عبر IndexedDB؛ أجرب طريقة التخزين الافتراضية…");
+        try {
+          engine = await webllm.CreateMLCEngine(modelId, engineOptions);
+        } catch (fallbackError) {
+          const firstMessage = firstError && firstError.message ? firstError.message : String(firstError);
+          const fallbackMessage = fallbackError && fallbackError.message ? fallbackError.message : String(fallbackError);
+          throw new Error("فشل التحميل بطريقتي التخزين. IndexedDB: " + firstMessage + " | التخزين الافتراضي: " + fallbackMessage);
+        }
+      }
 
       if (!engine || !engine.chat || !engine.chat.completions) {
         engine = null;
