@@ -94,7 +94,7 @@
       say("جارٍ قراءة صفحات الكتاب لاستخراج النص...");
       const extracted=await extractPages(file);
       const {data:{user}}=await client.auth.getUser();
-      storagePath=user.id+"/"+crypto.randomUUID()+"-"+safeName(file.name);
+      storagePath=user.id+"/"+crypto.randomUUID()+".pdf";
       say("جارٍ رفع ملف PDF...");
       const uploaded=await client.storage.from("shared-books").upload(storagePath,file,{contentType:"application/pdf",upsert:false});
       if(uploaded.error)throw uploaded.error;
