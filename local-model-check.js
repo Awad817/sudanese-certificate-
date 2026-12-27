@@ -185,10 +185,9 @@
       if (item && (item.role === "user" || item.role === "assistant") && typeof item.content === "string") messages.push({ role: item.role, content: item.content.slice(0, 1800) });
     });
     messages.push({
-        {
-          role: "user",
-          content: "سؤال المستخدم: " + question + (context ? "\n\nمقاطع من كتب المنهج للاستفادة منها عند صلتها بالسؤال:\n" + context : "\n\nلا توجد مقاطع كتب مرفقة لهذا السؤال.")
-        });
+      role: "user",
+      content: "سؤال المستخدم: " + question + (context ? "\n\nمقاطع من كتب المنهج للاستفادة منها عند صلتها بالسؤال:\n" + context : "\n\nلا توجد مقاطع كتب مرفقة لهذا السؤال.")
+    });
     const response = await engine.chat.completions.create({
       messages,
       temperature: 0.2,
