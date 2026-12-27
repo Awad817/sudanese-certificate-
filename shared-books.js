@@ -62,8 +62,12 @@
       if(downloaded.error)throw downloaded.error;
       if(!downloaded.data)throw new Error("ملف PDF غير متاح");
       pdf=await pdfjsLib.getDocument({data:await downloaded.data.arrayBuffer()}).promise;
-      let saved=0;
+      const existing=await client.from("book_pages").select("page_number,page_text").eq("book_id",book.id);
+      if(existing.error)throw existing.error;
+      const completed=new Set((existing.data||[]).filter(row=>isArabicOcrUsable(row.page_text)).map(row=>row.page_number));
+      let saved=0,skipped=0;
       for(let n=1;n<=pdf.numPages;n++){
+        if(completed.has(n)){skipped++;button.textContent="تجاوز صفحة معالجة "+n+" من "+pdf.numPages;continue;}
         button.textContent="معالجة "+n+" من "+pdf.numPages;
         let page=null;
         try{
@@ -77,7 +81,7 @@
           await page.render({canvasContext:ctx,viewport}).promise;
           const recognized=await worker.recognize(canvas);
           const text=String(recognized.data.text||"").replace(/\s+/g," ").trim();
-          if(!isArabicOcrUsable(text))throw new Error("نتيجة OCR غير واضحة في الصفحة "+n+"؛ تم إيقاف المعالجة لحماية النص.");
+          if(!isArabicOcrUsable(text)){skipped++;say("تم تجاوز الصفحة "+n+" لأن نتيجة التعرف غير واضحة.");continue;}
           const result=await client.from("book_pages").upsert(
             {book_id:book.id,page_number:n,page_text:text},
             {onConflict:"book_id,page_number"}
@@ -90,7 +94,7 @@
           if(page&&page.cleanup)page.cleanup();
         }
       }
-      say("اكتملت معالجة OCR العربي للكتاب: "+book.title);
+      say("انتهت معالجة "+book.title+". حُفظت "+saved+" صفحة جديدة، وتُركت "+skipped+" صفحة دون تغيير.");
       button.textContent="اكتمل OCR";
     }catch(error){
       say("توقفت المعالجة بعد حفظ الصفحات المكتملة: "+(error?.message||"خطأ غير معروف"),true);
