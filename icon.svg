@@ -1,7 +1,17 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-<rect width="512" height="512" rx="112" fill="#080808"/>
-<rect x="24" y="24" width="464" height="464" rx="96" fill="none" stroke="#e8bd55" stroke-width="10"/>
-<path d="M256 92 112 408h66l78-178 78 178h66L256 92Z" fill="#e8bd55"/>
-<path d="M202 300h108" stroke="#080808" stroke-width="18" stroke-linecap="round"/>
-<circle cx="256" cy="430" r="9" fill="#e8bd55"/>
+  <defs>
+    <linearGradient id="blue" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#48a7ff"/>
+      <stop offset="1" stop-color="#1457d9"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="#090d16"/>
+  <rect x="22" y="22" width="468" height="468" rx="94" fill="none" stroke="#2469d8" stroke-width="12"/>
+  <path d="M256 245c-44-31-91-37-145-22v151c55-15 102-9 145 22 43-31 90-37 145-22V223c-54-15-101-9-145 22Z" fill="#f7fbff" stroke="#b8d8ff" stroke-width="8" stroke-linejoin="round"/>
+  <path d="M256 245v151" stroke="#2469d8" stroke-width="9" stroke-linecap="round"/>
+  <path d="M145 262c36-7 66-2 91 13M145 298c36-7 66-2 91 13M367 262c-36-7-66-2-91 13M367 298c-36-7-66-2-91 13" fill="none" stroke="#9bbce8" stroke-width="8" stroke-linecap="round"/>
+  <path d="m256 91 151 64-151 65-151-65 151-64Z" fill="url(#blue)" stroke="#8fc5ff" stroke-width="7" stroke-linejoin="round"/>
+  <path d="M143 183v67c64 39 162 39 226 0v-67l-113 49-113-49Z" fill="#2469d8"/>
+  <path d="M407 155v83" stroke="#8fc5ff" stroke-width="10" stroke-linecap="round"/>
+  <circle cx="407" cy="248" r="13" fill="#f7fbff"/>
 </svg>
