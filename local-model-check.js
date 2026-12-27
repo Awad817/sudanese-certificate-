@@ -118,25 +118,25 @@
         logLevel: "WARN"
       };
 
-      // جرّب مخزن IndexedDB أولاً؛ ثم ارجع إلى Cache API الافتراضي
-      // إذا تعذّر التخزين أو التنزيل عبره على المتصفح.
+      // ابدأ بـ Cache API الافتراضي والأكثر اختباراً في WebLLM،
+      // ثم جرّب IndexedDB فقط إذا تعذر التحميل بالطريقة الأولى.
       let firstError = null;
       try {
-        const indexedDbConfig = { ...webllm.prebuiltAppConfig, cacheBackend: "indexeddb" };
-        engine = await webllm.CreateMLCEngine(modelId, {
-          ...engineOptions,
-          appConfig: indexedDbConfig
-        });
+        engine = await webllm.CreateMLCEngine(modelId, engineOptions);
       } catch (error) {
         firstError = error;
         engine = null;
-        show("تعذّر التحميل عبر IndexedDB؛ أجرب طريقة التخزين الافتراضية…");
+        show("تعذّر التحميل عبر التخزين الافتراضي؛ أجرب IndexedDB كبديل…");
         try {
-          engine = await webllm.CreateMLCEngine(modelId, engineOptions);
+          const indexedDbConfig = { ...webllm.prebuiltAppConfig, cacheBackend: "indexeddb" };
+          engine = await webllm.CreateMLCEngine(modelId, {
+            ...engineOptions,
+            appConfig: indexedDbConfig
+          });
         } catch (fallbackError) {
           const firstMessage = firstError && firstError.message ? firstError.message : String(firstError);
           const fallbackMessage = fallbackError && fallbackError.message ? fallbackError.message : String(fallbackError);
-          throw new Error("فشل التحميل بطريقتي التخزين. IndexedDB: " + firstMessage + " | التخزين الافتراضي: " + fallbackMessage);
+          throw new Error("فشل التحميل بطريقتي التخزين. Cache API: " + firstMessage + " | IndexedDB: " + fallbackMessage);
         }
       }
 
