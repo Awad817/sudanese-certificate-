@@ -175,3 +175,13 @@ footer{border-color:rgba(89,163,235,.2);color:#91a9c5}
 #pdfPageInput::-webkit-inner-spin-button,#pdfPageInput::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
 .pdf-swipe-hint{text-align:center;margin:8px 0 14px;opacity:.75}
 #pdfPageWrap{touch-action:pan-y}
+
+
+/* Full-screen book reader: open the selected book as its own screen */
+.pdf-viewer{position:fixed;inset:0;z-index:100000;margin:0;padding:12px max(12px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));width:100%;height:100dvh;box-sizing:border-box;overflow:auto;border:0;border-radius:0;background:linear-gradient(145deg,#061326,#020711 65%);}
+.pdf-viewer[hidden]{display:none!important}
+.pdf-toolbar{position:sticky;top:0;z-index:2;flex-direction:column;align-items:stretch;gap:10px;padding:calc(8px + env(safe-area-inset-top)) 2px 12px;background:rgba(4,13,27,.94);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-bottom:1px solid rgba(105,185,255,.22)}
+.pdf-toolbar>strong{font-size:15px;text-align:center}
+.pdf-page-controls{justify-content:center}
+.pdf-page-wrap{min-height:60vh;overflow:auto;overscroll-behavior:contain}
+.pdf-swipe-hint{padding-bottom:env(safe-area-inset-bottom)}
