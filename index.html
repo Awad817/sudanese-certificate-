@@ -2,11 +2,15 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#080808"><meta name="description" content="تطبيق تعليمي للشهادة السودانية للصف الثالث الثانوي">
+  <meta name="theme-color" content="#008b83"><meta name="description" content="تطبيق تعليمي للشهادة السودانية للصف الثالث الثانوي">
   <link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="premium.css">
   <title>𝑨𝑾𝑨𝑫𝑨𝑰𝑰𝑫</title>
 </head>
 <body>
+  <div id="appSplash" class="app-splash" role="status" aria-label="AWADAIIID">
+    <div class="splash-brand">𝑨𝑾𝑨𝑫𝑨𝑰𝑰𝑫</div>
+    <div class="splash-caption">منصة الشهادة السودانية</div>
+  </div>
   <header class="topbar"><div class="brand-mark">A</div><div><h1 class="brand-name">𝑨𝑾𝑨𝑫𝑨𝑰𝑰𝑫</h1><p>منصة الشهادة السودانية</p></div><span class="offline" id="connectionStatus">وضع الاستعداد</span></header>
   <main>
     <section class="welcome"><p class="eyebrow">الصف الثالث الثانوي</p><h2>ابدأ مذاكرتك بثقة</h2><p>مكتبتك الدراسية في مكان واحد. أضف كتب PDF واحفظها على جهازك لتفتحها لاحقاً دون إنترنت.</p></section>
@@ -22,4 +26,11 @@
   <section id="pdfViewer" class="pdf-viewer" hidden aria-label="عارض الكتاب"><div class="pdf-toolbar"><strong id="viewerTitle">عرض الكتاب</strong><button id="closeViewer" type="button">إغلاق ✕</button></div><iframe id="pdfFrame" title="صفحات الكتاب بصيغة PDF"></iframe><p class="small-note">إذا لم يظهر الكتاب داخل النافذة، استخدم خيار فتحه في تطبيق PDF من جهازك.</p></section>
   <footer><p>𝑨𝑾𝑨𝑫𝑨𝑰𝑰𝑫 · منصة الشهادة السودانية</p></footer>
   <script src="vendor/pdfjs/pdf.min.js"></script><script src="app.js"></script><script src="local-model-check.js"></script><script src="assistant.js"></script>
+  <style>
+    .app-splash{position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:#008b83;color:#fff;opacity:1;visibility:visible;animation:splash-out .55s ease 1.65s forwards}
+    .splash-brand{font-size:clamp(30px,8vw,48px);font-weight:800;letter-spacing:1px;text-align:center;text-shadow:0 2px 14px #005e5866}
+    .splash-caption{font-size:15px;font-weight:600;letter-spacing:.4px;color:#eaffff}
+    @keyframes splash-out{to{opacity:0;visibility:hidden;pointer-events:none}}
+    @media(prefers-reduced-motion:reduce){.app-splash{animation:none;opacity:0;visibility:hidden}}
+  </style>
 </body></html>
