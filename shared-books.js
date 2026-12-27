@@ -39,10 +39,9 @@
         try{
           const {data:blob,error}=await client.storage.from("shared-books").download(book.storage_path);
           if(error)throw error;
-          const frame=$("pdfFrame"),viewer=$("pdfViewer");
-          if(window.activeSharedPdfUrl)URL.revokeObjectURL(window.activeSharedPdfUrl);
-          window.activeSharedPdfUrl=URL.createObjectURL(blob);
-          $("viewerTitle").textContent=book.title;frame.src=window.activeSharedPdfUrl;viewer.hidden=false;viewer.scrollIntoView({behavior:"smooth",block:"start"});
+          if(!blob)throw new Error("لم يصل ملف الكتاب من التخزين");
+          if(typeof window.openPdf!=="function")throw new Error("عارض الكتب غير جاهز. حدّث الصفحة وأعد المحاولة.");
+          await window.openPdf({name:book.title,blob},1);
         }catch(e){say("تعذر فتح الكتاب: "+e.message,true);}
         finally{open.disabled=false;open.textContent="فتح الكتاب";}
       });
