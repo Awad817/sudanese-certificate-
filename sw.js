@@ -1,4 +1,4 @@
-const CACHE_NAME = "sudanese-certificate-v17";
+const CACHE_NAME = "sudanese-certificate-v18";
 const RUNTIME_CACHE = "sudanese-runtime-v1";
 // Force deployment of the refreshed local AI loader cache.
 const APP_FILES = ["./","./index.html","./style.css","./premium.css","./icon.svg","./app.js","./assistant.js","./shared-books.js?v=2","./local-model-check.js?v=5","./manifest.webmanifest","./vendor/pdfjs/pdf.min.js","./vendor/pdfjs/pdf.worker.min.js"];
