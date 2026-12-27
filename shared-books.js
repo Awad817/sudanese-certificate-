@@ -74,11 +74,13 @@
   if(!client){say("تعذر تحميل مكتبة Supabase. تحقق من اتصال الإنترنت.",true);return;}
   $("adminLoginForm")?.addEventListener("submit",async e=>{
     e.preventDefault();const button=e.submitter||$("adminLoginForm")?.querySelector('button[type="submit"]');if(button)button.disabled=true;say("جارٍ تسجيل الدخول...");
-    const {data,error}=await client.auth.signInWithPassword({email:$("adminEmail").value.trim(),password:$("adminPassword").value});
-    $("adminPassword").value="";if(button)button.disabled=false;
-    if(error){say("فشل تسجيل الدخول: "+error.message,true);return;}
-    await refreshAdmin(data.session);
-    if(currentAdmin)say("تم تسجيل دخول المدير بنجاح.");
+    try{
+      const {data,error}=await client.auth.signInWithPassword({email:$("adminEmail").value.trim(),password:$("adminPassword").value});
+      if(error)throw error;
+      await refreshAdmin(data.session);
+      if(currentAdmin)say("تم تسجيل دخول المدير بنجاح.");
+    }catch(error){say("فشل تسجيل الدخول: "+(error?.message||"تحقق من الاتصال وحاول مجدداً."),true);}
+    finally{$("adminPassword").value="";if(button)button.disabled=false;}
   });
   $("adminSignOut")?.addEventListener("click",async()=>{await client.auth.signOut();say("تم تسجيل الخروج.");});
   $("sharedBookUploadForm")?.addEventListener("submit",async e=>{
