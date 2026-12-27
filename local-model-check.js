@@ -69,9 +69,11 @@
   });
 
   async function importWebLLM() {
+    // استخدم esm.run أولاً لأنه مسار CDN الموثق في أمثلة WebLLM،
+    // مع إبقاء jsDelivr كخيار احتياطي.
     const attempts = [
-      "https://cdn.jsdelivr.net/npm/@mlc-ai/web-llm@0.2.89/+esm",
-      "https://esm.run/@mlc-ai/web-llm@0.2.89"
+      "https://esm.run/@mlc-ai/web-llm@0.2.89",
+      "https://cdn.jsdelivr.net/npm/@mlc-ai/web-llm@0.2.89/+esm"
     ];
     const errors = [];
     for (const url of attempts) {
@@ -105,17 +107,20 @@
 
     try {
       const webllm = await importWebLLM();
-      const available = webllm.prebuiltAppConfig &&
-        Array.isArray(webllm.prebuiltAppConfig.model_list)
-        ? webllm.prebuiltAppConfig.model_list.some(item => item.model_id === modelId)
-        : true;
-      if (!available) {
-        throw new Error("إصدار محرك WebLLM لا يحتوي على النموذج المطلوب: " + modelId);
+      const modelList = webllm.prebuiltAppConfig && webllm.prebuiltAppConfig.model_list;
+      if (!Array.isArray(modelList)) {
+        throw new Error("ملف WebLLM الذي تم تحميله لا يحتوي على قائمة النماذج (prebuiltAppConfig.model_list).");
+      }
+      const modelRecord = modelList.find(item => item && item.model_id === modelId);
+      if (!modelRecord) {
+        throw new Error("النموذج غير موجود في قائمة WebLLM المحمّلة: " + modelId);
       }
 
       const engineOptions = {
         initProgressCallback: updateProgress,
-        logLevel: "WARN"
+        logLevel: "WARN",
+        // مرّر قائمة النماذج صراحةً حتى لا يعتمد المحرك على إعداد داخلي غير مهيأ.
+        appConfig: { ...webllm.prebuiltAppConfig, cacheBackend: "cache" }
       };
 
       // ابدأ بـ Cache API الافتراضي والأكثر اختباراً في WebLLM،
@@ -155,10 +160,12 @@
       engine = null;
       progress.value = 0;
       const detail = error && error.message ? error.message : String(error || "سبب غير معروف");
+      const stack = error && error.stack ? String(error.stack).split("\\n").slice(0, 5).join(" ← ") : "";
       const offlineHint = !navigator.onLine
         ? " لا يوجد إنترنت، ولن يمكن تنزيل الملفات غير المحفوظة."
         : " تأكد من ثبات الإنترنت واترك الصفحة مفتوحة أثناء تنزيل النموذج.";
-      show("لم يكتمل تشغيل الذكاء الاصطناعي: " + detail + offlineHint);
+      show("لم يكتمل تشغيل الذكاء الاصطناعي: " + detail +
+        (stack ? " | تفاصيل التشخيص: " + stack : "") + offlineHint);
     } finally {
       loading = false;
       loadButton.disabled = !!engine;
