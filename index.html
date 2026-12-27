@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#071426"><meta name="description" content="تطبيق تعليمي للشهادة السودانية للصف الثالث الثانوي">
-  <link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="premium.css?v=20261228">
+  <link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="premium.css?v=20261229">
   <title>𝑨𝑾𝑨𝑫𝑨𝑰𝑰𝑫</title>
 </head>
 <body>
@@ -13,12 +13,14 @@
   </div>
   <header class="topbar"><div class="brand-mark">A</div><div><h1 class="brand-name">𝑨𝑾𝑨𝑫𝑨𝑰𝑰𝑫</h1><p>منصة الشهادة السودانية</p></div><span class="offline" id="connectionStatus">وضع الاستعداد</span></header>
   <main>
+    <div id="homeView">
     <section class="section shared-library">
       <div class="section-heading"><h2>مكتبة المنهج المشتركة</h2><span class="tag">متاحة للطلاب</span></div>
       <p class="muted">اسحب يميناً أو يساراً لاختيار كتابك، ثم اضغط فتح الكتاب.</p>
       <div id="sharedBooksList" class="books-list"><p class="muted">جارٍ تحميل الكتب المشتركة...</p></div>
     </section>
     <section class="welcome"><p class="eyebrow">الصف الثالث الثانوي</p><h2>كل مجتهدٍ له نصيب</h2><p>اجتهد، وربنا يديك على قدر تعبك. وبالتوفيق إن شاء الله.</p></section>
+    <section class="assistant-launch section"><div class="assistant-launch-copy"><span class="assistant-launch-icon">✦</span><div><h2>المساعد الذكي</h2><p>اسأل من كتب المنهج واحصل على إجابات نموذجية مع المراجع والصفحات.</p></div></div><button id="openAssistant" class="assistant-open-button" type="button">افتح المساعد الذكي <span aria-hidden="true">←</span></button></section>
     
     <section class="section"><div class="section-heading"><h2>اختر القسم</h2></div><div class="tracks"><button class="track active" data-track="علمي">القسم العلمي</button><button class="track" data-track="أدبي">القسم الأدبي</button></div></section>
 
@@ -52,10 +54,24 @@
       <div id="booksList" class="books-list"><div class="empty-state"><div class="book-icon">▤</div><h3>لا توجد كتب في هذا القسم</h3><p>اضغط على «إضافة كتاب PDF» لإضافة كتبك.</p></div></div>
     </section>
     <section class="section search-section"><div class="section-heading"><h2>البحث داخل الكتب</h2><span class="tag">نسخة تجريبية</span></div><p class="muted">ابحث عن كلمة في النص المستخرج من ملفات PDF التي تحتوي على نص قابل للتحديد.</p><div class="search-row"><input id="bookSearch" type="search" placeholder="اكتب كلمة أو عبارة من الكتاب"><button id="searchButton" type="button">بحث</button></div><div id="searchResults" class="search-results" aria-live="polite"></div></section>
-    <section class="section assistant"><div class="section-heading"><h2>المساعد الدراسي</h2><span class="tag">مساعد ذكاء اصطناعي محلي</span></div><p class="muted">اسأل من كتبك المفهرسة. يستخرج المساعد الصفحات الأقرب ثم يصوغ شرحاً محلياً على الجهاز دون إرسال سؤالك إلى خادم.</p><div class="model-panel"><div class="model-actions"><button id="checkLocalAI" type="button">فحص توافق الهاتف</button><button id="loadLocalAI" type="button">تنزيل وتشغيل الذكاء الاصطناعي</button></div><div id="localAIStatus" class="assistant-answer" aria-live="polite">افحص توافق الهاتف أولاً. تنزيل النموذج اختياري ويحتاج إنترنت في المرة الأولى.</div><progress id="modelProgress" max="1" value="0" hidden></progress><p class="small-note">النموذج صغير نسبياً لكنه يحتاج تنزيل عدة مئات من الميغابايتات ومساحة تخزين وذاكرة رسومية. بعد اكتمال تنزيله وتخزينه يمكن استخدامه دون إنترنت على هذا المتصفح، إذا ظل المتصفح يحتفظ بالملفات.</p></div><form id="assistantForm" class="assistant-form"><textarea id="assistantQuestion" rows="3" placeholder="اكتب سؤالك من المنهج هنا..." required></textarea><button id="assistantSubmit" type="submit">اسأل المساعد</button></form><div id="assistantAnswer" class="assistant-answer" aria-live="polite">أضف كتاب PDF، ثم استخرج نصه أو نفّذ فهرسة OCR عربي من بطاقة الكتاب حتى أتمكن من البحث فيه.</div><p class="small-note">الإجابة تعتمد فقط على النصوص التي استخرجتها من كتبك. راجع المصادر وأرقام الصفحات؛ النموذج الصغير قد يخطئ. الكتب المصوّرة تحتاج فهرسة OCR عربي من بطاقة الكتاب قبل البحث فيها.</p></section>
+    </div>
+    <section id="assistantPage" class="section assistant assistant-page" hidden><div class="assistant-page-top"><button id="backHome" class="assistant-back-button" type="button">← العودة للرئيسية</button><span class="tag">يعمل على جهازك</span></div><div class="assistant-page-heading"><div class="assistant-launch-icon large">✦</div><div><h2>المساعد الذكي</h2><p class="muted">رفيقك في رحلة الشهادة السودانية</p></div></div><p class="muted assistant-welcome-text">اسألني عن أي درس في المنهج. سأبحث في الكتب المفهرسة وأعرض لك الإجابة مع اسم الكتاب ورقم الصفحة عند توفرهما.</p><div class="model-panel"><div class="model-actions"><button id="checkLocalAI" type="button">فحص توافق الهاتف</button><button id="loadLocalAI" type="button">تنزيل وتشغيل الذكاء الاصطناعي</button></div><div id="localAIStatus" class="assistant-answer" aria-live="polite">افحص توافق الهاتف أولاً. تنزيل النموذج اختياري ويحتاج إنترنت في المرة الأولى.</div><progress id="modelProgress" max="1" value="0" hidden></progress><p class="small-note">بعد تنزيل النموذج لأول مرة، يمكن تشغيله محلياً دون إنترنت ما دامت ملفات النموذج محفوظة في المتصفح.</p></div><form id="assistantForm" class="assistant-form"><textarea id="assistantQuestion" rows="3" placeholder="اكتب سؤالك من المنهج هنا..." required></textarea><button id="assistantSubmit" type="submit">اسأل المساعد</button></form><div id="assistantAnswer" class="assistant-answer" aria-live="polite">أضف كتاب PDF، ثم استخرج نصه أو نفّذ فهرسة OCR عربي من بطاقة الكتاب حتى أتمكن من البحث فيه.</div><p class="small-note">تعتمد الإجابة على النصوص المستخرجة من كتبك. راجع المراجع والصفحات، فقد يخطئ النموذج أحياناً. الكتب المصوّرة تحتاج فهرسة OCR عربي أولاً.</p></section>
+
   </main>
   <section id="pdfViewer" class="pdf-viewer" hidden aria-label="عارض الكتاب"><div class="pdf-toolbar"><strong id="viewerTitle">عرض الكتاب</strong><button id="closeViewer" type="button">إغلاق ✕</button></div><iframe id="pdfFrame" title="صفحات الكتاب بصيغة PDF"></iframe><p class="small-note">إذا لم يظهر الكتاب داخل النافذة، استخدم خيار فتحه في تطبيق PDF من جهازك.</p></section>
   <footer><p>𝑨𝑾𝑨𝑫𝑨𝑰𝑰𝑫 · منصة الشهادة السودانية</p></footer>
+  <script>
+    (() => {
+      const home = document.getElementById("homeView");
+      const assistant = document.getElementById("assistantPage");
+      const open = document.getElementById("openAssistant");
+      const back = document.getElementById("backHome");
+      function showAssistant() { home.hidden = true; assistant.hidden = false; window.scrollTo({top:0,behavior:"smooth"}); document.getElementById("assistantQuestion")?.focus({preventScroll:true}); }
+      function showHome() { assistant.hidden = true; home.hidden = false; window.scrollTo({top:0,behavior:"smooth"}); }
+      open?.addEventListener("click",showAssistant);
+      back?.addEventListener("click",showHome);
+    })();
+  </script>
   <script src="vendor/pdfjs/pdf.min.js"></script><script src="app.js"></script><script src="local-model-check.js?v=9"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="shared-books.js?v=2"></script><script src="assistant.js"></script>
   <style>
     .app-splash{position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:#050b18;color:#fff;opacity:1;visibility:visible;animation:splash-out .55s ease 1.65s forwards}
