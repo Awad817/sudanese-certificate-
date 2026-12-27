@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#008b83"><meta name="description" content="تطبيق تعليمي للشهادة السودانية للصف الثالث الثانوي">
+  <meta name="theme-color" content="#071426"><meta name="description" content="تطبيق تعليمي للشهادة السودانية للصف الثالث الثانوي">
   <link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="premium.css">
   <title>𝑨𝑾𝑨𝑫𝑨𝑰𝑰𝑫</title>
 </head>
@@ -14,13 +14,14 @@
   <header class="topbar"><div class="brand-mark">A</div><div><h1 class="brand-name">𝑨𝑾𝑨𝑫𝑨𝑰𝑰𝑫</h1><p>منصة الشهادة السودانية</p></div><span class="offline" id="connectionStatus">وضع الاستعداد</span></header>
   <main>
     <section class="welcome"><p class="eyebrow">الصف الثالث الثانوي</p><h2>ابدأ مذاكرتك بثقة</h2><p>مكتبتك الدراسية في مكان واحد. أضف كتب PDF واحفظها على جهازك لتفتحها لاحقاً دون إنترنت.</p></section>
-    <section class="section"><div class="section-heading"><h2>اختر القسم</h2></div><div class="tracks"><button class="track active" data-track="علمي">القسم العلمي</button><button class="track" data-track="أدبي">القسم الأدبي</button></div></section>
-
     <section class="section shared-library">
       <div class="section-heading"><h2>مكتبة المنهج المشتركة</h2><span class="tag">متاحة للطلاب</span></div>
-      <p class="muted">الكتب المنشورة هنا محفوظة في قاعدة البيانات، ويستطيع المساعد الدراسي البحث في نصوصها.</p>
+      <p class="muted">اسحب يميناً أو يساراً لاختيار كتابك، ثم اضغط فتح الكتاب.</p>
       <div id="sharedBooksList" class="books-list"><p class="muted">جارٍ تحميل الكتب المشتركة...</p></div>
     </section>
+    <section class="section"><div class="section-heading"><h2>اختر القسم</h2></div><div class="tracks"><button class="track active" data-track="علمي">القسم العلمي</button><button class="track" data-track="أدبي">القسم الأدبي</button></div></section>
+
+
     <section class="section admin-section">
       <div class="section-heading"><h2>إدارة الكتب</h2><span class="tag">للمدير فقط</span></div>
       <div id="adminLoginPanel">
@@ -56,8 +57,8 @@
   <footer><p>𝑨𝑾𝑨𝑫𝑨𝑰𝑰𝑫 · منصة الشهادة السودانية</p></footer>
   <script src="vendor/pdfjs/pdf.min.js"></script><script src="app.js"></script><script src="local-model-check.js?v=5"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="shared-books.js?v=2"></script><script src="assistant.js"></script>
   <style>
-    .app-splash{position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:#008b83;color:#fff;opacity:1;visibility:visible;animation:splash-out .55s ease 1.65s forwards}
-    .splash-brand{font-size:clamp(30px,8vw,48px);font-weight:800;letter-spacing:1px;text-align:center;text-shadow:0 2px 14px #005e5866}
+    .app-splash{position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:#050b18;color:#fff;opacity:1;visibility:visible;animation:splash-out .55s ease 1.65s forwards}
+    .splash-brand{font-size:clamp(30px,8vw,48px);font-weight:800;letter-spacing:1px;text-align:center;text-shadow:0 2px 14px #087cff66}
     .splash-caption{font-size:15px;font-weight:600;letter-spacing:.4px;color:#eaffff}
     @keyframes splash-out{to{opacity:0;visibility:hidden;pointer-events:none}}
     @media(prefers-reduced-motion:reduce){.app-splash{animation:none;opacity:0;visibility:hidden}}

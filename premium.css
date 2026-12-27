@@ -78,3 +78,42 @@ footer{padding:18px;text-align:center;border-top:1px solid #302719;color:#81796c
 .admin-status{min-height:1.5em;margin:10px 0 0;color:#b7d9c4;font-size:13px;overflow-wrap:anywhere}
 .admin-status.error{color:#ffb8b8}
 .admin-section [hidden]{display:none!important}
+
+
+/* AWADAIIID 2026 glass interface */
+:root{color-scheme:dark;--bg:#030711;--panel:rgba(18,35,62,.48);--panel2:rgba(24,48,82,.38);--gold:#27b8ff;--gold2:#1769d2;--line:rgba(92,173,255,.34);--muted:#a9bdd7;--white:#f4f8ff}
+html{background:#030711}
+body{background:radial-gradient(ellipse at 12% 0%,rgba(0,116,255,.22),transparent 36%),radial-gradient(ellipse at 95% 40%,rgba(0,86,190,.16),transparent 32%),linear-gradient(145deg,#02050c,#071426 58%,#02050c);color:var(--white)}
+.topbar{background:rgba(5,13,27,.56);backdrop-filter:blur(22px) saturate(155%);-webkit-backdrop-filter:blur(22px) saturate(155%);border-bottom:1px solid rgba(93,173,255,.2);box-shadow:0 12px 35px #0007}
+.topbar:after{background:linear-gradient(90deg,transparent,#24b8ff,transparent)}
+.brand-mark{border-color:rgba(81,177,255,.62);color:#4bc4ff;background:linear-gradient(145deg,rgba(36,105,181,.35),rgba(8,20,39,.4));box-shadow:inset 0 1px #ffffff38,0 0 24px #087cff24}
+.topbar h1{color:#f4f8ff}.topbar p{color:#48c4ff}
+.offline{border-color:#315b87;color:#b9dfff;background:rgba(12,39,73,.35)}
+.welcome,.section,.library-tools,.model-panel,.book-card,.assistant-hit,.pdf-viewer,.empty-state,.search-result{background:linear-gradient(145deg,rgba(35,65,105,.48),rgba(7,17,34,.48));border:1px solid rgba(111,180,255,.3);box-shadow:inset 0 1px rgba(255,255,255,.16),0 12px 30px rgba(0,0,0,.24);backdrop-filter:blur(20px) saturate(145%);-webkit-backdrop-filter:blur(20px) saturate(145%)}
+.welcome:after{color:#39bfff;opacity:.12}
+.welcome .eyebrow,.section-heading h2,.assistant-hit strong{color:#54c7ff}
+.welcome h2,.section-heading h2{color:#f3f8ff}
+.muted,.small-note,.book-card p{color:#b4c6dc}
+.tag{border-color:rgba(68,177,255,.4);color:#8edaff;background:rgba(10,65,110,.25)}
+.tracks{gap:10px}.track{background:rgba(15,35,62,.5);border-color:rgba(102,170,235,.3);color:#d8eaff;backdrop-filter:blur(12px)}
+.track.active{background:linear-gradient(135deg,rgba(26,145,255,.72),rgba(16,82,180,.72));border-color:#54c7ff;color:white;box-shadow:0 0 20px rgba(0,135,255,.22)}
+.upload-button,.open-book,.pdf-toolbar button,.search-row button,.assistant-form button,.model-actions button:last-child{background:linear-gradient(135deg,#26baff,#1265e9);color:white;border:1px solid rgba(140,220,255,.48);box-shadow:0 5px 18px rgba(0,116,255,.2)}
+.index-book,.model-actions button:first-child{background:rgba(21,83,135,.45);color:#bceaff;border:1px solid rgba(76,174,255,.35)}
+.delete-book{background:rgba(94,35,55,.5);color:#ffdce7;border:1px solid rgba(255,140,170,.25)}
+.search-row input,.assistant-form textarea,.admin-login-form input,.admin-upload-form input,.admin-upload-form select{background:rgba(4,14,29,.55);border-color:rgba(108,174,239,.32);color:#f4f8ff}
+.search-row input:focus,.assistant-form textarea:focus{border-color:#36baff;box-shadow:0 0 0 3px #168cff24}
+.admin-login-form button,.admin-upload-form button{background:linear-gradient(135deg,#26baff,#1265e9);color:white;border:0}
+.admin-status{color:#9fe4ff}
+footer{border-color:rgba(89,163,235,.2);color:#91a9c5}
+#modelProgress{accent-color:#26baff}
+.shared-library{padding:14px 12px 16px}
+.shared-library .books-list{display:flex;gap:12px;overflow-x:auto;overflow-y:hidden;padding:7px 3px 14px;scroll-snap-type:x mandatory;scroll-padding-inline:calc((100% - 190px)/2);overscroll-behavior-inline:contain;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y;scrollbar-width:thin;scrollbar-color:#238fe8 transparent}
+.shared-library .book-card{flex:0 0 190px;min-width:0;min-height:155px;display:flex;flex-direction:column;justify-content:space-between;scroll-snap-align:center;padding:14px;border-radius:20px}
+.shared-library .book-card h3{font-size:14px;line-height:1.55;color:#f5f9ff;margin:0 0 8px}
+.shared-library .book-card p{font-size:11px;line-height:1.6;margin:0 0 8px}
+.shared-library .book-card .open-book{width:100%;margin:5px 0 0;padding:9px 10px;border-radius:11px}
+.shared-library .book-card .delete-book{font-size:11px}
+.shared-library .section-heading{margin-bottom:8px}
+.shared-library .muted{margin:0 2px 8px}
+.book-card{border-radius:17px}
+@media(min-width:600px){.shared-library .book-card{flex-basis:210px}}
