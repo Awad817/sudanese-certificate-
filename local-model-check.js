@@ -4,8 +4,10 @@
   const status = document.getElementById("localAIStatus");
   const progress = document.getElementById("modelProgress");
   if (!checkButton || !loadButton || !status || !progress) return;
-  const MODEL_ID = "Qwen2.5-0.5B-Instruct-q4f16_1-MLC";
-  const MODEL_VRAM_MB = 944.62;
+  const MODEL_F16 = "Qwen2.5-0.5B-Instruct-q4f16_1-MLC";
+  const MODEL_F32 = "Qwen2.5-0.5B-Instruct-q4f32_1-MLC";
+  let modelId = MODEL_F16;
+  let modelVramMb = 944.62;
   let engine = null;
   let adapterReady = false;
   let adapter = null;
@@ -25,11 +27,14 @@
       if (!navigator.gpu || typeof navigator.gpu.requestAdapter !== "function") throw new Error("متصفحك لا يدعم WebGPU حالياً. حدّث Chrome على الهاتف أو جرّب متصفحاً يدعم WebGPU.");
       adapter = await navigator.gpu.requestAdapter();
       if (!adapter) throw new Error("لم يتمكن المتصفح من الوصول إلى معالج رسومي متوافق مع WebGPU.");
+      const supportsF16 = adapter.features && adapter.features.has("shader-f16");
+      modelId = supportsF16 ? MODEL_F16 : MODEL_F32;
+      modelVramMb = supportsF16 ? 944.62 : 1060.2;
       adapterReady = true;
       const storage = navigator.storage && navigator.storage.estimate ? await navigator.storage.estimate() : null;
       const free = storage && storage.quota && storage.usage != null ? Math.max(0, storage.quota - storage.usage) : null;
       const freeText = free == null ? "لم يستطع المتصفح تقدير المساحة المتاحة." : "المساحة المتاحة المقدّرة: " + (free / 1024 / 1024).toFixed(0) + " MB.";
-      show("الفحص ناجح مبدئياً. النموذج المختار يحتاج قرابة " + Math.round(MODEL_VRAM_MB) + " MB من ذاكرة GPU بحسب سجل WebLLM. " + freeText + " هذا لا يضمن الأداء على هاتفك؛ الرام الكلية ليست هي ذاكرة GPU.");
+      show("الفحص ناجح مبدئياً. دعم shader-f16: " + (supportsF16 ? "متاح" : "غير متاح") + ". النموذج المختار: " + modelId + " ويحتاج قرابة " + Math.round(modelVramMb) + " MB من ذاكرة GPU. " + freeText + " هذا لا يضمن الأداء؛ الرام الكلية ليست هي ذاكرة GPU.");
       loadButton.disabled = false;
     } catch (error) {
       adapterReady = false;
@@ -49,7 +54,7 @@
     show(navigator.onLine ? "جارٍ تحميل محرك WebLLM والنموذج. أبقِ التطبيق مفتوحاً واتصل بإنترنت مستقر." : "نجرب فتح النسخة المخزنة محلياً. إذا لم تكن قد نزّلت النموذج سابقاً فستحتاج إلى الإنترنت.");
     try {
       const webllm = await import("https://esm.run/@mlc-ai/web-llm@0.2.89");
-      engine = await webllm.CreateMLCEngine(MODEL_ID, {
+      engine = await webllm.CreateMLCEngine(modelId, {
         initProgressCallback: updateProgress,
         appConfig: { cacheBackend: "cache" }
       });
@@ -59,9 +64,10 @@
       window.dispatchEvent(new CustomEvent("local-ai-ready"));
     } catch (error) {
       engine = null;
+      const detail = error && (error.message || error.toString) ? String(error.message || error) : "سبب غير معروف";
       const message = !navigator.onLine
-        ? "لم نجد نسخة جاهزة ومخزنة من المحرك أو النموذج. اتصل بالإنترنت مرة واحدة لتنزيلهما ثم أعد المحاولة."
-        : "تعذر تحميل النموذج. قد لا تكفي ذاكرة GPU أو قد لا يدعم المتصفح إحدى ميزات WebGPU. البحث داخل الكتب يظل متاحاً.";
+        ? "لم نجد نسخة جاهزة ومخزنة من المحرك أو النموذج. اتصل بالإنترنت مرة واحدة لتنزيلهما ثم أعد المحاولة. التفاصيل: " + detail
+        : "فشل تشغيل النموذج المحلي. السبب الذي أرجعه المتصفح: " + detail + ". البحث داخل الكتب يظل متاحاً.";
       show(message);
     } finally {
       loading = false;
