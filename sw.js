@@ -1,6 +1,6 @@
-const CACHE_NAME = "sudanese-certificate-v13";
+const CACHE_NAME = "sudanese-certificate-v14";
 const RUNTIME_CACHE = "sudanese-runtime-v1";
-const APP_FILES = ["./","./index.html","./style.css","./app.js","./assistant.js","./shared-books.js?v=2","./local-model-check.js","./manifest.webmanifest","./vendor/pdfjs/pdf.min.js","./vendor/pdfjs/pdf.worker.min.js"];
+const APP_FILES = ["./","./index.html","./style.css","./app.js","./assistant.js","./shared-books.js?v=2","./local-model-check.js?v=3","./manifest.webmanifest","./vendor/pdfjs/pdf.min.js","./vendor/pdfjs/pdf.worker.min.js"];
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(APP_FILES)));
   self.skipWaiting();
