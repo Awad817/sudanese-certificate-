@@ -38,5 +38,6 @@ test("offline search returns no results for stop words only", async () => {
     window,
     fetch: async () => ({ok:true,json:async()=>index})
   });
-  assert.deepEqual(await window.searchBundledGrammarPages("من في على"), []);
+  const results = await window.searchBundledGrammarPages("من في على");
+  assert.equal(results.length, 0);
 });
