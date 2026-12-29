@@ -73,7 +73,7 @@
     const question = input.value.trim();
     if (question.length < 3) { output.textContent = "اكتب سؤالاً أو عبارة أطول قليلاً."; return; }
     submit.disabled = true; submit.textContent = "جارٍ البحث والإجابة…";
-    output.textContent = "أبحث في كتبك المحلية والكتب المشتركة المنشورة…";
+    output.textContent = "أبحث في كتاب النحو المدمج دون إنترنت، والكتب المحلية والمشتركة عند توفرها…";
     try {
       const track = document.querySelector(".track.active")?.dataset.track || "علمي";
       const words = terms(question);
@@ -84,13 +84,17 @@
         for (const book of books) book.pagesText.forEach((text,index) => { if (text && text.trim()) pages.push({ book:{name:book.name}, page:index+1, text, shared:false }); });
         localHits = retrieve(pages, words, question);
       } catch (_) {}
+      let bundledHits = [];
+      if (window.searchBundledGrammarPages) {
+        try { bundledHits = await window.searchBundledGrammarPages(question); } catch (_) {}
+      }
       let sharedHits = [];
       if (window.searchSharedBookPages) {
         try { sharedHits = await window.searchSharedBookPages(question, track); } catch (_) {}
       }
-      const hits = [...sharedHits, ...localHits].sort((a,b)=>(b.score||0)-(a.score||0)).slice(0,6);
+      const hits = [...bundledHits, ...sharedHits, ...localHits].sort((a,b)=>(b.score||0)-(a.score||0)).slice(0,6);
       if (!hits.length) {
-        output.textContent = "لم أجد مقاطع مناسبة في الكتب المشتركة المنشورة أو الكتب المفهرسة على جهازك. جرّب كلمات أوضح، وتأكد من نشر الكتب وفهرستها.";
+        output.textContent = "لم أجد مقاطع مناسبة في كتاب النحو المدمج أو بقية الكتب المتاحة. جرّب كلمات أوضح.";
         return;
       }
       const sourceBox = renderSources(hits, words);

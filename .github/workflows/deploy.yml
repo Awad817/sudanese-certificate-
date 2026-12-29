@@ -32,6 +32,8 @@ jobs:
           test -f index.html
           test -f app.js
           test -f assistant.js
+          test -f grammar-reference.js
+          test -f data/grammar-pages.json
           test -f local-model-check.js
           test -f sw.js
           test -f manifest.webmanifest
