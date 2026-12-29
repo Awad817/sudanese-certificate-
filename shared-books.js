@@ -72,7 +72,7 @@
         let page=null;
         try{
           page=await pdf.getPage(n);
-          const viewport=page.getViewport({scale:1.35});
+          const viewport=page.getViewport({scale:1.8});
           canvas=document.createElement("canvas");
           canvas.width=Math.ceil(viewport.width);
           canvas.height=Math.ceil(viewport.height);
@@ -81,7 +81,8 @@
           await page.render({canvasContext:ctx,viewport}).promise;
           const recognized=await worker.recognize(canvas);
           const text=String(recognized.data.text||"").replace(/\s+/g," ").trim();
-          if(!isArabicOcrUsable(text)){skipped++;say("تم تجاوز الصفحة "+n+" لأن نتيجة التعرف غير واضحة.");continue;}
+          const confidence=Number(recognized.data.confidence);
+          if(!isArabicOcrUsable(text)||(Number.isFinite(confidence)&&confidence<30)){skipped++;say("تم تجاوز الصفحة "+n+" لأن نتيجة التعرف أو دقتها غير كافية.");continue;}
           const result=await client.from("book_pages").upsert(
             {book_id:book.id,page_number:n,page_text:text},
             {onConflict:"book_id,page_number"}
