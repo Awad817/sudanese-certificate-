@@ -2,7 +2,6 @@
 (function () {
   "use strict";
   let indexPromise = null;
-  const STOP = new Set(["من","في","على","عن","الى","إلى","ما","ماذا","كيف","هو","هي","هل","ثم","او","أو","هذا","هذه","ذلك","التي","الذي","مع","اشرح","اذكر","وضح","عرف","عدد","بين","علل","لماذا","متى","اين","أين","ماهو","ماهي"]);
   function normalize(value) {
     return String(value || "").toLowerCase()
       .replace(/[\u064B-\u065F\u0670ـ]/g, "")
@@ -12,6 +11,7 @@
       .replace(/[^\u0621-\u064Aa-z0-9\s]/g, " ")
       .replace(/\s+/g, " ").trim();
   }
+  const STOP = new Set(["من","في","على","عن","الى","إلى","ما","ماذا","كيف","هو","هي","هل","ثم","او","أو","هذا","هذه","ذلك","التي","الذي","مع","اشرح","اذكر","وضح","عرف","عدد","بين","علل","لماذا","متى","اين","أين","ماهو","ماهي"].map(normalize));
   function loadIndex() {
     if (!indexPromise) {
       indexPromise = fetch("./data/grammar-pages.json", { cache: "default" })
