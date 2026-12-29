@@ -19,6 +19,7 @@ jobs:
         run: |
           node --check app.js
           node --check assistant.js
+          node --check grammar-reference.js
           node --check local-model-check.js
           node --check sw.js
       - name: Run Arabic search tests
